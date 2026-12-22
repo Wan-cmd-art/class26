@@ -1,0 +1,2465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI班级管理系统 · 高一26班</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23eaf0f8'/%3E%3Cpath d='M18 25h28v21H18zM23 20h18v10H23z' fill='none' stroke='%23365f80' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='40' r='2' fill='%23365f80'/%3E%3Ccircle cx='39' cy='40' r='2' fill='%23365f80'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#15181c;--sub:#6b7280;--faint:#98a2b3;--line:#e8eaed;
+  --soft:#f7f8fa;--blue:#eaf0f8;--beige:#f7f4ec;--tip:#fbf6ee;--tip-line:#f0e6d6;
+  --accent:#365f80;--accent-deep:#284a66;--green:#2f7663;--green-soft:#eaf4ee;
+  --amber:#9b6a20;--amber-soft:#fbf2df;--red:#ad4c46;--red-soft:#fbeeea;
+  --violet:#63588a;--violet-soft:#f0edf8;--teal:#2d746b;--teal-soft:#e9f4f1;
+  --radius:16px;--shadow:0 10px 30px rgba(21,24,28,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:#fff;color:var(--ink);
+  font:15px/1.66 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #7b9bbb;outline-offset:2px
+}
+.top{
+  position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+}
+.top-in{
+  max-width:720px;margin:0 auto;min-height:52px;padding:8px 12px 8px 8px;
+  display:flex;align-items:center;gap:6px
+}
+.top.no-back .top-in{padding-left:18px}
+.back{
+  border:0;background:transparent;width:36px;height:36px;border-radius:11px;
+  font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;
+  padding:0 0 3px;color:var(--ink);flex:0 0 auto
+}
+.back:active{background:var(--soft)}
+.back.hidden{visibility:hidden;pointer-events:none}
+.t-title{font-size:16px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.font-btn{
+  border:1px solid var(--line);background:#fff;border-radius:10px;height:34px;padding:0 10px;
+  font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.02em
+}
+.font-btn:active{background:var(--soft)}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 70px}
+.eyebrow{font-size:12px;line-height:1.5;color:var(--sub);font-weight:500;letter-spacing:.02em}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  background:var(--tip);border:1px solid var(--tip-line);font-size:11.5px;color:#775d38;line-height:1.5
+}
+.pill.plain{background:var(--soft);border-color:transparent;color:var(--sub)}
+.pill.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.pill.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.pill.blue{background:var(--blue);color:var(--accent-deep);border-color:transparent}
+.pill.amber{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:3px 2px 15px}
+.hero h1{font-size:28px;line-height:1.25;letter-spacing:-.025em;font-weight:700;margin:5px 0 6px}
+.hero p{margin:3px 0 0;color:var(--sub);font-size:13px}
+.classmark{
+  width:54px;height:54px;flex:0 0 54px;border-radius:18px;background:var(--blue);
+  color:var(--accent-deep);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:20px;letter-spacing:-.03em;border:1px solid #dce7f1
+}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 15px}
+.stat{background:var(--soft);border:1px solid #f0f1f3;border-radius:13px;padding:10px 9px 9px;min-width:0}
+.stat b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
+.stat span{display:block;color:var(--sub);font-size:11.5px;line-height:1.45;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.red b{color:var(--red)}
+.stat.amber b{color:var(--amber)}
+.stat.green b{color:var(--green)}
+.alert-strip{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--tip-line);
+  background:var(--tip);border-radius:13px;padding:10px 13px;margin:0 0 13px;color:#614c32
+}
+.alert-strip .alert-dot{width:8px;height:8px;border-radius:50%;background:#c18838;flex:0 0 8px;min-width:8px;box-shadow:0 0 0 4px rgba(193,136,56,.13)}
+.alert-strip b{font-size:13.5px;font-weight:600}
+.alert-strip span{font-size:12px;color:#826d51;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.alert-strip i{font-style:normal;color:#8d785d;font-size:18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:19px 2px 10px}
+.section-head h2{font-size:15px;font-weight:600;margin:0}
+.section-head small{font-size:12px;color:var(--faint)}
+.big-card{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:inherit;
+  border:1px solid var(--line);background:#fff;border-radius:var(--radius);padding:17px 15px;margin:0 0 11px;
+  box-shadow:0 3px 14px rgba(21,24,28,.025);transition:transform .15s ease,border-color .15s ease,background .15s ease
+}
+.big-card:active{transform:scale(.992);background:#fafbfc}
+.big-card.primary{background:linear-gradient(135deg,#f4f8fc 0%,#fff 58%,#fbf8f1 100%);border-color:#dbe6f0}
+.big-copy{flex:1;min-width:0}
+.big-copy b{display:block;font-size:17.5px;font-weight:600;line-height:1.35}
+.big-copy span{display:block;font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:3px}
+.big-arrow{font-size:25px;line-height:1;color:#b2bac4;padding:0 2px;font-weight:300}
+.ico{
+  width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:var(--soft);color:var(--ink)
+}
+.ico svg{width:22px;height:22px;display:block}
+.ico.red{background:var(--red-soft);color:var(--red)}
+.ico.blue{background:var(--blue);color:var(--accent)}
+.ico.amber{background:var(--amber-soft);color:var(--amber)}
+.ico.green,.ico.teal{background:var(--teal-soft);color:var(--teal)}
+.ico.violet{background:var(--violet-soft);color:var(--violet)}
+.ico.gray{background:var(--soft);color:#59616d}
+.home-note{
+  margin:15px 2px 0;padding:13px 14px;border:1px solid var(--tip-line);background:var(--tip);
+  border-radius:13px;color:#705c43;font-size:12px;line-height:1.75
+}
+.home-note b{font-weight:600;color:#5d4a33}
+.home-foot{text-align:center;color:var(--faint);font-size:11.5px;margin-top:17px}
+.page-head{padding:2px 1px 13px}
+.page-head.compact{padding:0 1px 12px}
+.page-head h1{font-size:23px;line-height:1.35;font-weight:650;letter-spacing:-.02em;margin:0 0 5px}
+.page-head p{margin:0;color:var(--sub);font-size:13px;line-height:1.7}
+.card{border:1px solid var(--line);border-radius:15px;background:#fff;padding:15px;margin-bottom:11px}
+.card.soft{background:var(--soft);border-color:transparent}
+.card.tip{background:var(--tip);border-color:var(--tip-line)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.card-head h2,.card h2{font-size:15px;font-weight:600;margin:0;line-height:1.45}
+.card-sub{font-size:12px;color:var(--sub);line-height:1.65;margin:4px 0 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;border-radius:11px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.35;
+  font-family:inherit;text-decoration:none;white-space:nowrap
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.soft{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.btn.accent{background:var(--accent);border-color:var(--accent)}
+.btn.danger{background:var(--red);border-color:var(--red)}
+.btn.green{background:var(--green);border-color:var(--green)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.xs{padding:5px 8px;font-size:11.5px;border-radius:8px;font-weight:500}
+.btn.full{width:100%}
+.btn.link{border-color:transparent;background:transparent;color:var(--accent);padding:4px 2px;border-radius:6px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.field>label,.field-label{font-size:12.5px;color:var(--sub);font-weight:500}
+input[type=text],input[type=date],input[type=number],select,textarea{
+  border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;min-height:42px;
+  width:100%;line-height:1.5;outline:none;transition:border-color .15s ease,box-shadow .15s ease
+}
+input:focus,select:focus,textarea:focus{border-color:#9eb5c8;box-shadow:0 0 0 3px rgba(54,95,128,.08)}
+textarea{resize:vertical;min-height:86px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),linear-gradient(135deg,#8b95a1 50%,transparent 50%);background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row .field{margin-bottom:11px}
+.form-note{font-size:11.5px;color:var(--faint);line-height:1.7;margin:8px 0 0}
+.check-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:2px 0 12px}
+.check-line input{width:17px;height:17px;accent-color:var(--accent)}
+.empty{text-align:center;padding:26px 12px;color:var(--sub);font-size:13px;line-height:1.8}
+.empty .empty-mark{font-size:26px;margin-bottom:6px;color:#c5ccd5}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:11px;line-height:1.6;font-weight:500;white-space:nowrap}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.blue{background:var(--blue);color:var(--accent-deep)}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.gray{background:var(--soft);color:var(--sub)}
+.badge.violet{background:var(--violet-soft);color:var(--violet)}
+.notice{padding:14px 14px 12px;border:1px solid var(--line);border-radius:15px;background:#fff;margin-bottom:10px}
+.notice.pinned{border-color:#eadcc7;background:linear-gradient(180deg,#fffdf9,#fff)}
+.notice.done{opacity:.68}
+.notice-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.notice h3{font-size:15.5px;font-weight:600;line-height:1.5;margin:0 0 4px}
+.notice p{font-size:13.5px;line-height:1.78;margin:0;color:#3e4650;white-space:pre-line}
+.notice-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint)}
+.notice-actions{display:flex;gap:6px;flex-wrap:wrap}
+.tag-list{display:flex;flex-wrap:wrap;gap:7px}
+.soft-chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:1px solid #eef0f2;border-radius:9px;padding:5px 9px;font-size:12px;color:#525b66}
+.seg{display:flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:7px 8px;font-size:12.5px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 5px rgba(21,24,28,.08)}
+.duty-day{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px;background:#fff}
+.duty-day.today{border-color:#c9dce9;background:linear-gradient(180deg,#f8fbfd,#fff)}
+.duty-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.duty-head h3{font-size:15px;margin:0;font-weight:600}
+.duty-task{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px dashed #eef0f2}
+.duty-task:first-of-type{border-top:0;padding-top:0}
+.duty-name{flex:0 0 110px;color:var(--sub);font-size:12px;line-height:1.65}
+.duty-students{font-size:13px;line-height:1.65}
+.podium{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;align-items:end;margin:3px 0 13px}
+.podium-item{background:var(--soft);border:1px solid #f0f1f3;border-radius:13px;padding:11px 8px;text-align:center;min-width:0}
+.podium-item.p1{background:linear-gradient(180deg,#fff8e8,#fff);border-color:#f0e0bb;padding-top:17px}
+.podium-item.p2{background:linear-gradient(180deg,#f2f6fa,#fff);border-color:#dfe8f1}
+.podium-item.p3{background:linear-gradient(180deg,#fcf5ed,#fff);border-color:#f1e3d5}
+.podium-rank{font-size:12px;color:var(--amber);font-weight:700;letter-spacing:.03em}
+.podium-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0 1px}
+.podium-score{font-size:20px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+.podium-score small{font-size:11px;color:var(--sub);font-weight:400}
+.rank-list{list-style:none;padding:0;margin:0}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 3px;border-bottom:1px solid #f0f1f3;font-size:13.5px}
+.rank-row:last-child{border-bottom:0}
+.rank-no{width:26px;height:26px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--sub);flex:0 0 26px;font-variant-numeric:tabular-nums}
+.rank-row.top10 .rank-no{background:var(--amber-soft);color:var(--amber)}
+.rank-row.top3 .rank-no{background:var(--ink);color:#fff}
+.rank-row .rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rank-row .rpts{font-weight:600;font-variant-numeric:tabular-nums}
+.rank-row .rflag{font-size:10.5px;color:var(--amber);background:var(--amber-soft);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.lottery-panel{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lottery-panel .grow{min-width:200px}
+.log-list{list-style:none;margin:0;padding:0}
+.log-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f0f1f3;font-size:12.5px}
+.log-row:last-child{border-bottom:0}
+.log-delta{font-weight:650;font-variant-numeric:tabular-nums;min-width:30px}
+.log-delta.plus{color:var(--green)}
+.log-delta.minus{color:var(--red)}
+.log-main{flex:1;min-width:0}
+.log-time{font-size:10.5px;color:var(--faint);white-space:nowrap}
+.todo{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px;display:flex;gap:11px;align-items:flex-start;background:#fff}
+.todo.is-done{opacity:.6;background:var(--soft);border-color:transparent}
+.todo-check{width:24px;height:24px;flex:0 0 24px;border-radius:8px;border:1.5px solid #bdc6d0;background:#fff;padding:0;display:flex;align-items:center;justify-content:center;margin-top:1px;font-size:14px;color:#fff}
+.todo.is-done .todo-check{background:var(--green);border-color:var(--green)}
+.todo-body{flex:1;min-width:0}
+.todo-title{font-size:14px;font-weight:550;line-height:1.5;margin:0}
+.todo.is-done .todo-title{text-decoration:line-through;text-decoration-color:#a7b0ba}
+.todo-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:var(--sub)}
+.todo-meta .due-over{color:var(--red);font-weight:500}
+.todo-x{border:0;background:transparent;color:#aeb6c0;font-size:18px;line-height:1;padding:2px 0 2px 4px}
+.att-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.att-stat{background:var(--soft);border-radius:12px;padding:11px 8px;text-align:center}
+.att-stat b{display:block;font-size:22px;line-height:1.25;font-weight:650;font-variant-numeric:tabular-nums}
+.att-stat span{display:block;font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:2px}
+.att-stat.present b{color:var(--green)} .att-stat.late b{color:var(--amber)} .att-stat.leave b{color:var(--accent)} .att-stat.absent b{color:var(--red)}
+.att-stat.done b,.att-stat.excellent b{color:var(--green)} .att-stat.pending b{color:var(--sub)} .att-stat.missing b{color:var(--red)}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.att-chip{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 7px;text-align:center;line-height:1.35}
+.att-chip .an{font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-chip .as{display:block;font-size:10.5px;margin-top:2px;color:var(--faint)}
+.att-chip.present .as{color:var(--green)}
+.att-chip.late{background:var(--amber-soft);border-color:#efdfc1}.att-chip.late .as{color:var(--amber)}
+.att-chip.leave{background:var(--blue);border-color:#d7e4ef}.att-chip.leave .as{color:var(--accent)}
+.att-chip.absent{background:var(--red-soft);border-color:#f0d3cd}.att-chip.absent .as{color:var(--red)}
+.hw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.hw-chip{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 7px;text-align:center;line-height:1.35}
+.hw-chip .hn{display:block;font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-chip .hs{display:block;font-size:10.5px;margin-top:2px;color:var(--faint)}
+.hw-chip.pending{background:var(--soft)}
+.hw-chip.done .hs{color:var(--green)}
+.hw-chip.excellent{background:var(--green-soft);border-color:#c9e3d3}.hw-chip.excellent .hs{color:var(--green);font-weight:600}
+.hw-chip.missing{background:var(--red-soft);border-color:#f0d3cd}.hw-chip.missing .hs{color:var(--red);font-weight:600}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+.metric{background:var(--soft);border-radius:13px;padding:11px 10px}
+.metric b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.3;font-variant-numeric:tabular-nums}
+.metric span{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+.subject-bars{display:flex;flex-direction:column;gap:11px}
+.subbar-row{display:grid;grid-template-columns:42px 1fr 104px;align-items:center;gap:9px;font-size:12.5px}
+.subbar-name{font-weight:550;color:#3f4852}
+.subbar-track{height:8px;background:#edf0f3;border-radius:999px;overflow:hidden}
+.subbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#89a9c0,#4f7695)}
+.subbar-val{text-align:right;color:var(--sub);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart-box{overflow:hidden;padding-top:3px}
+.chart-box svg{display:block;width:100%;height:auto;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--sub);margin:4px 0 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.insight-list{margin:0;padding:0;list-style:none}
+.insight-list li{position:relative;padding:7px 0 7px 19px;font-size:13px;line-height:1.7;color:#3f4852;border-bottom:1px dashed #eef0f2}
+.insight-list li:last-child{border-bottom:0}
+.insight-list li:before{content:"";position:absolute;left:3px;top:15px;width:6px;height:6px;border-radius:50%;background:#86a5bb}
+.grade-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table.grades{width:100%;border-collapse:collapse;font-size:12.5px;min-width:320px}
+table.grades th,table.grades td{padding:8px 10px;text-align:left;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+table.grades th{font-weight:600;color:var(--sub);background:var(--soft);font-size:11.5px;position:sticky;top:0}
+table.grades tr:last-child td{border-bottom:0}
+table.grades .num{text-align:right;font-variant-numeric:tabular-nums}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.details-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.details-head .chev{font-size:18px;color:#9aa4af;transition:transform .18s ease}
+details[open] .details-head .chev{transform:rotate(90deg)}
+.seat-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px;padding:14px 12px 12px;background:#fff}
+.seat-board{min-width:620px}
+.seat-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.seat-row:last-child{margin-bottom:0}
+.row-label{width:34px;flex:0 0 34px;color:var(--sub);font-size:11px;text-align:center}
+.pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:1}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.seat{
+  border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:7px 4px;text-align:center;
+  min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35;
+  transition:border-color .15s ease,background .15s ease,transform .15s ease
+}
+.seat b{font-size:11.5px;font-weight:550;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat small{font-size:9.5px;color:var(--faint)}
+.seat.selected{border-color:var(--accent);background:var(--blue);box-shadow:0 0 0 2px rgba(54,95,128,.12)}
+.seat:active{transform:scale(.98)}
+.board-front{height:8px;border-radius:999px;background:linear-gradient(90deg,#d6e0e9,#eaf0f5);margin:0 30px 12px}
+.seat-note{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin-top:10px}
+.thinking-box{white-space:pre-wrap}
+.idea-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.idea{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.idea .iname{font-size:13px;font-weight:550}
+.idea .idesc{font-size:11.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.idea .ival{font-size:13px;font-weight:650;white-space:nowrap}
+.idea .ival.plus{color:var(--green)}.idea .ival.minus{color:var(--red)}
+.idea.applied{border-color:#d8e8df;background:#f8fcf9}
+.prompt-example{font-size:11.5px;line-height:1.8;color:var(--sub);background:var(--soft);border-radius:10px;padding:9px 11px;margin-top:8px}
+.slogan-preview{font-size:17px;line-height:1.6;font-weight:550;letter-spacing:-.01em;padding:5px 0 2px}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:5px 10px;font-size:12.5px;line-height:1.7}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0}
+.data-note{font-size:12px;color:var(--sub);line-height:1.8}
+.danger-zone{border-color:#f0d7d2;background:#fffaf9}
+.danger-zone h2{color:var(--red)}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:80;
+  max-width:min(440px,calc(100vw - 32px));background:rgba(21,24,28,.94);color:#fff;border-radius:12px;
+  padding:10px 15px;font-size:13px;line-height:1.55;box-shadow:0 12px 34px rgba(0,0,0,.18);transition:all .2s ease
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8e3934}
+dialog#modal{padding:0;border:0;border-radius:20px;width:min(520px,calc(100vw - 24px));max-height:88vh;background:#fff;color:var(--ink);box-shadow:0 28px 90px rgba(9,14,20,.28);overflow:hidden}
+dialog#modal::backdrop{background:rgba(21,24,28,.4);backdrop-filter:blur(4px)}
+.modal-in{display:flex;flex-direction:column;max-height:88vh}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 11px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:16.5px;font-weight:600;margin:0;line-height:1.4}
+.modal-close{border:0;background:var(--soft);border-radius:9px;width:30px;height:30px;font-size:21px;line-height:1;color:var(--sub)}
+.modal-body{padding:16px 18px 18px;overflow:auto}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:11px 18px 16px;border-top:1px solid var(--line);background:#fff}
+.font-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.font-option{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 4px 8px;text-align:center;color:var(--sub)}
+.font-option b{display:block;color:var(--ink);line-height:1.2;margin-bottom:5px}
+.font-option.on{border-color:var(--ink);background:var(--soft);color:var(--ink);font-weight:600}
+.font-preview{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 13px;font-size:15px;line-height:1.8}
+.drawing{text-align:center;padding:8px 0 2px}
+.drawing .draw-label{font-size:12px;color:var(--sub);margin-bottom:10px}
+.drawing .draw-name{font-size:34px;font-weight:700;letter-spacing:.02em;min-height:52px;line-height:1.5}
+.drawing .draw-prize{margin-top:8px;font-size:13px;color:var(--sub)}
+.result-box{text-align:center;padding:6px 0 2px}
+.result-box .trophy{font-size:34px;line-height:1.3;margin-bottom:5px}
+.result-box .win-name{font-size:24px;font-weight:700;line-height:1.5}
+.result-box .win-prize{font-size:13.5px;color:var(--sub);margin-top:4px}
+.result-box .fine{font-size:11.5px;color:var(--faint);margin-top:10px}
+.screen-area{background:#fff}
+.screen-area .top{position:static}
+.screen-main{display:block;width:100%}
+.screen-wrap{max-width:720px;margin:0 auto;padding:15px 16px 56px}
+.screen-hero{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:1px 1px 13px}
+.screen-hero h1{font-size:30px;line-height:1.25;letter-spacing:-.025em;margin:4px 0 4px;font-weight:700}
+.screen-hero .slogan{font-size:13px;color:var(--sub);margin:0}
+.clock{text-align:right;flex:0 0 auto}
+.clock b{display:block;font-size:23px;line-height:1.2;font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.clock span{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
+.screen-alert{border:1px solid #e8d8c1;background:linear-gradient(135deg,#fdf8ef,#fffaf4);border-radius:18px;padding:16px 17px;margin-bottom:12px;position:relative;overflow:hidden}
+.screen-alert:after{content:"";position:absolute;right:-25px;top:-35px;width:125px;height:125px;border-radius:50%;background:rgba(225,198,151,.16)}
+.screen-alert .s-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#946223;background:#f8ead0;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.screen-alert h2{font-size:20px;line-height:1.4;font-weight:650;margin:0 0 4px;position:relative;z-index:1}
+.screen-alert p{font-size:14px;line-height:1.8;color:#554a3e;margin:0;position:relative;z-index:1;white-space:pre-line}
+.screen-alert .meta{font-size:11.5px;color:#8e7b64;margin-top:9px}
+.screen-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}
+.screen-card{border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;background:#fff}
+.screen-card h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.screen-card .sub{font-size:11.5px;color:var(--sub);margin-bottom:8px;line-height:1.6}
+.screen-card.todos-screen{margin-top:11px}
+.screen-rank .rank-row{padding:6px 1px;font-size:13px}
+.screen-rank .rank-no{width:23px;height:23px;flex-basis:23px;font-size:11px}
+.screen-duty-task{display:flex;gap:7px;padding:6px 0;border-top:1px dashed #eef0f2;font-size:12px;line-height:1.65}
+.screen-duty-task:first-of-type{border-top:0;padding-top:0}
+.screen-duty-task b{flex:0 0 84px;color:var(--sub);font-weight:500}
+.screen-duty-task span{flex:1;min-width:0}
+.screen-todo{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed #eef0f2;font-size:12.5px;line-height:1.65}
+.screen-todo:first-of-type{border-top:0;padding-top:0}
+.screen-todo .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);margin-top:6px;flex:0 0 6px}
+.screen-todo .sd{margin-left:auto;color:var(--sub);font-size:11px;white-space:nowrap}
+.screen-foot{text-align:center;color:var(--faint);font-size:11px;margin-top:15px;line-height:1.8}
+.no-print{display:initial}
+@media(max-width:560px){
+  .hero h1{font-size:25px}
+  .screen-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr;gap:0}
+  .subbar-row{grid-template-columns:36px 1fr 96px}
+  .podium{gap:6px}.podium-item{padding:10px 5px}.podium-score{font-size:18px}
+  .stat b{font-size:19px}
+  .screen-hero h1{font-size:26px}.clock b{font-size:20px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:23px}.classmark{width:48px;height:48px;flex-basis:48px;font-size:18px;border-radius:15px}
+  .stats{gap:6px}.stat{padding:9px 7px}.stat b{font-size:18px}.stat span{font-size:10.5px}
+  .big-card{padding:15px 13px;gap:11px}.big-copy b{font-size:16.5px}
+  .metric b{font-size:18px}.metric span{font-size:11px}
+}
+@media print{.top,.back,.font-btn,.btn,.toast{display:none!important}body{background:#fff}.wrap,.screen-wrap{padding:0;max-width:none}}
+
+</style>
+</head>
+<body>
+<header class="top no-back" id="topbar">
+  <div class="top-in">
+    <button class="back hidden" id="back" type="button" aria-label="返回">‹</button>
+    <div class="t-title" id="ttl">AI班级管理系统</div>
+    <div class="top-actions">
+      <button class="font-btn" id="fontBtn" type="button" aria-label="调整字号">Aa 字号</button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" aria-live="polite"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-modal="true">
+  <div class="modal-in" id="modal-in"></div>
+</dialog>
+<script>
+(function () {
+'use strict';
+const DB_KEY = 'ai-class26-db-v1';
+const ZOOM_KEY = 'ai-class26-zoom-v1';
+const DB_VERSION = 1;
+const CLASS_NAME = '高一（26）班';
+const SCHOOL_NAME = '湛江二十一中';
+const TERM_LABEL = '2026—2027学年 · 第一学期';
+const WEEKDAY_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+const SUBJECTS = [
+  { id: 'chinese', name: '语文', full: 150 },
+  { id: 'math', name: '数学', full: 150 },
+  { id: 'english', name: '英语', full: 150 },
+  { id: 'physics', name: '物理', full: 100 },
+  { id: 'chemistry', name: '化学', full: 100 },
+  { id: 'biology', name: '生物', full: 100 }
+];
+
+const ZOOMS = [
+  { id: 'sm', label: '小', value: 0.9 },
+  { id: 'md', label: '标准', value: 1 },
+  { id: 'lg', label: '大', value: 1.12 },
+  { id: 'xl', label: '特大', value: 1.25 }
+];
+
+const DUTY_PLAN = [
+  { id: 'mon', label: '周一', plan: [['扫地', 3], ['拖地', 3], ['擦黑板/讲台', 2], ['垃圾/门窗', 2], ['包干区', 2]] },
+  { id: 'tue', label: '周二', plan: [['扫地', 3], ['拖地', 2], ['擦黑板/讲台', 2], ['垃圾/门窗', 2], ['包干区', 2]] },
+  { id: 'wed', label: '周三', plan: [['扫地', 3], ['拖地', 2], ['擦黑板/讲台', 2], ['垃圾/门窗', 2], ['包干区', 2]] },
+  { id: 'thu', label: '周四', plan: [['扫地', 3], ['拖地', 2], ['擦黑板/讲台', 2], ['垃圾/门窗', 2], ['包干区', 2]] },
+  { id: 'fri', label: '周五', plan: [['扫地', 3], ['拖地', 2], ['擦黑板/讲台', 2], ['垃圾/门窗', 2], ['包干区', 2]] }
+];
+
+const POINT_TYPE_DEFAULTS = [
+  { id: 'pt_hw', label: '作业完成', delta: 2, kind: 'add' },
+  { id: 'pt_read', label: '读书背书', delta: 2, kind: 'add' },
+  { id: 'pt_ask', label: '主动提问', delta: 2, kind: 'add' },
+  { id: 'pt_duty', label: '值日卫生', delta: 2, kind: 'add' },
+  { id: 'pt_class', label: '课堂表现', delta: 1, kind: 'add' },
+  { id: 'pt_help', label: '助人为乐', delta: 2, kind: 'add' },
+  { id: 'pt_nohw', label: '作业未交', delta: -2, kind: 'deduct' },
+  { id: 'pt_disc', label: '课堂违纪', delta: -2, kind: 'deduct' },
+  { id: 'pt_clean', label: '卫生不合格', delta: -2, kind: 'deduct' },
+  { id: 'pt_late', label: '迟到', delta: -1, kind: 'deduct' }
+];
+
+let DB = null;
+let state = { view: 'home', param: null, depth: 0 };
+let gradeExamId = null;
+let gradeStudentId = null;
+let homeworkCurrentId = null;
+let seatPick = null;
+let toastTimer = null;
+let uidCounter = 0;
+let zoomKey = 'md';
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function dateKey(d = new Date()) {
+  const x = d instanceof Date ? d : new Date(d);
+  return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+}
+
+function dateFromKey(key) {
+  const parts = String(key || '').split('-').map(Number);
+  return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+}
+
+function addDays(base, n) {
+  const x = new Date(base);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+
+function addDaysKey(n, base = new Date()) { return dateKey(addDays(base, n)); }
+
+function weekKeyOf(d = new Date()) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const mondayOffset = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - mondayOffset);
+  return dateKey(x);
+}
+
+function fmtDateCN(key) {
+  if (!key) return '';
+  const d = dateFromKey(key);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function fmtDateShort(key) {
+  if (!key) return '';
+  const d = dateFromKey(key);
+  return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function fmtDateTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function timeAgo(iso) {
+  const d = new Date(iso);
+  const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  if (mins < 1) return '刚刚';
+  if (mins < 60) return `${mins}分钟前`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}小时前`;
+  const days = Math.round(hrs / 24);
+  if (days < 7) return `${days}天前`;
+  return fmtDateTime(iso);
+}
+
+function dueInfo(key) {
+  const delta = Math.round((dateFromKey(key) - dateFromKey(dateKey())) / 86400000);
+  if (delta < 0) return { text: `已逾期 ${-delta} 天`, over: true, soon: false };
+  if (delta === 0) return { text: '今天截止', over: false, soon: true };
+  if (delta === 1) return { text: '明天截止', over: false, soon: true };
+  return { text: `还有 ${delta} 天`, over: false, soon: false };
+}
+
+function uid(prefix = 'id') {
+  uidCounter++;
+  return `${prefix}_${Date.now().toString(36)}_${uidCounter.toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+
+function seeded(n) {
+  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rng = Math.random) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function randomInt(n) {
+  if (n <= 1) return 0;
+  if (window.crypto && window.crypto.getRandomValues) {
+    const buf = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / n) * n;
+    let value = 0;
+    do {
+      window.crypto.getRandomValues(buf);
+      value = buf[0];
+    } while (value >= limit);
+    return value % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+
+function nthWeekdayFromToday(targetDay, next = true) {
+  const now = new Date();
+  const diff = (targetDay - now.getDay() + 7) % 7;
+  return addDays(now, diff === 0 ? (next ? 7 : 0) : diff);
+}
+
+function buildDutyFromOrder(order) {
+  const duty = {};
+  let cursor = 0;
+  DUTY_PLAN.forEach(day => {
+    duty[day.id] = day.plan.map(([label, count]) => {
+      const sids = order.slice(cursor, cursor + count);
+      cursor += count;
+      return { label, sids };
+    });
+  });
+  return duty;
+}
+
+function makeExams(students) {
+  const now = new Date();
+  const specs = [
+    { name: '开学学情摸底', daysAgo: 88 },
+    { name: '十月月考', daysAgo: 52 },
+    { name: '期中考试', daysAgo: 20 }
+  ];
+  const bias = { chinese: 0.04, math: -0.02, english: 0.01, physics: -0.025, chemistry: 0.02, biology: 0.045 };
+  return specs.map((spec, k) => {
+    const scores = {};
+    students.forEach((s, i) => {
+      const ability = 0.49 + seeded((i + 1) * 17.17 + 5) * 0.36;
+      scores[s.id] = {};
+      SUBJECTS.forEach((sub, j) => {
+        const growth = [0, 0.028, 0.048][k];
+        const noise = (seeded((i + 1) * 101.3 + j * 31.7 + k * 7.1) - 0.5) * 0.085;
+        const ratio = clamp(ability + growth + bias[sub.id] + noise, 0.35, 0.965);
+        scores[s.id][sub.id] = Math.round(sub.full * ratio);
+      });
+    });
+    return { id: `exam_${k + 1}`, name: spec.name, date: dateKey(addDays(now, -spec.daysAgo)), scores };
+  });
+}
+
+function makeHomeworkSeed(students, now) {
+  const records = {};
+  students.forEach((s, i) => {
+    records[s.id] = i % 19 === 0 ? 'missing' : (i % 13 === 0 ? 'excellent' : 'done');
+  });
+  return [{
+    id: 'hw_seed_1', subject: '数学', title: '同步练习 3.2',
+    due: addDaysKey(0, now), createdAt: now.toISOString(), records, pointsApplied: false
+  }];
+}
+
+function makeActivitySeed(now) {
+  return [
+    { id: 'act_seed_1', type: 'meeting', title: '期中总结', date: dateKey(addDays(now, -20)), done: true },
+    { id: 'act_seed_2', type: 'meeting', title: '感恩教育', date: dateKey(addDays(now, 3)), done: false },
+    { id: 'act_seed_3', type: 'meeting', title: '安全教育', date: dateKey(addDays(now, 10)), done: false },
+    { id: 'act_seed_4', type: 'meeting', title: '学习方法交流', date: dateKey(addDays(now, 17)), done: false },
+    { id: 'act_seed_5', type: 'activity', title: '教师节活动', date: dateKey(addDays(now, -30)), done: true },
+    { id: 'act_seed_6', type: 'activity', title: '元旦联欢', date: dateKey(addDays(now, 9)), done: false }
+  ];
+}
+
+function seedDB() {
+  const now = new Date();
+  const students = Array.from({ length: 56 }, (_, i) => ({
+    id: `s${pad2(i + 1)}`,
+    no: i + 1,
+    name: `同学${pad2(i + 1)}`,
+    points: 22 + Math.floor(seeded((i + 1) * 23.7 + 9) * 44)
+  }));
+  const rng = mulberry32(20260901);
+  const ids = students.map(s => s.id);
+  const dutyOrder = shuffle(ids, rng);
+  const hour = 3600000;
+  const notices = [
+    {
+      id: 'n_seed_1', type: 'rectify', title: '午休纪律整改',
+      body: '午休时段个别同学说话，影响了其他同学休息。请相关同学今天内改正，班干部做好提醒。',
+      pinned: true, status: 'open', createdAt: new Date(now.getTime() - 0.8 * hour).toISOString()
+    },
+    {
+      id: 'n_seed_2', type: 'notice', title: '明日早读安排',
+      body: '7:20 开始早读，请带好语文课本，到班后先完成背诵任务。',
+      pinned: true, status: 'open', createdAt: new Date(now.getTime() - 3.2 * hour).toISOString()
+    },
+    {
+      id: 'n_seed_3', type: 'remind', title: '周五卫生大扫除',
+      body: '周五下午最后一节课后进行卫生大扫除，请值日组提前分工，整理好个人桌面和桌下物品。',
+      pinned: false, status: 'open', createdAt: new Date(now.getTime() - 25 * hour).toISOString()
+    }
+  ];
+  const todos = [
+    { id: 't_seed_1', title: '提交物理实验报告', due: addDaysKey(1, now), priority: 'high', subject: '物理', done: false, createdAt: now.toISOString() },
+    { id: 't_seed_2', title: '背诵《赤壁赋》第二段', due: addDaysKey(2, now), priority: 'normal', subject: '语文', done: false, createdAt: now.toISOString() },
+    { id: 't_seed_3', title: '完成数学错题订正', due: addDaysKey(3, now), priority: 'normal', subject: '数学', done: false, createdAt: now.toISOString() },
+    { id: 't_seed_4', title: '整理英语周测笔记', due: addDaysKey(4, now), priority: 'normal', subject: '英语', done: false, createdAt: now.toISOString() },
+    { id: 't_seed_5', title: '团员信息核对', due: addDaysKey(-2, now), priority: 'normal', subject: '班级', done: true, createdAt: now.toISOString() }
+  ];
+  return {
+    version: DB_VERSION,
+    meta: { createdAt: now.toISOString() },
+    students,
+    notices,
+    pointTypes: POINT_TYPE_DEFAULTS.map(x => ({ ...x })),
+    pointLogs: [],
+    draws: [],
+    prizes: ['中性笔一支', '零食一份', '方便面一桶', '辣条一包', '鼓励贴纸一张'],
+    exams: makeExams(students),
+    todos,
+    seating: ids.slice(),
+    seatHistory: [],
+    seatingUpdatedAt: now.toISOString(),
+    dutyOrder,
+    duty: buildDutyFromOrder(dutyOrder),
+    attendance: {},
+    homework: makeHomeworkSeed(students, now),
+    journal: [],
+    activities: makeActivitySeed(now),
+    motto: '让每一件小事，都被看见。',
+    aiProfile: null
+  };
+}
+
+function normalizeDB(raw) {
+  if (!raw || !Array.isArray(raw.students) || !raw.students.length) throw new Error('数据文件缺少学生名单');
+  const fresh = seedDB();
+  const db = Object.assign({}, fresh, raw);
+  db.version = DB_VERSION;
+  db.students = raw.students.map((s, i) => ({
+    id: String(s.id || `s${pad2(i + 1)}`),
+    no: Number(s.no) || i + 1,
+    name: String(s.name || `同学${pad2(i + 1)}`),
+    points: Number(s.points) || 0
+  }));
+  if (!Array.isArray(db.notices)) db.notices = [];
+  if (!Array.isArray(db.pointTypes)) db.pointTypes = POINT_TYPE_DEFAULTS.map(x => ({ ...x }));
+  if (!Array.isArray(db.pointLogs)) db.pointLogs = [];
+  if (!Array.isArray(db.draws)) db.draws = [];
+  if (!Array.isArray(db.prizes) || !db.prizes.length) db.prizes = fresh.prizes;
+  if (!Array.isArray(db.exams)) db.exams = fresh.exams;
+  if (!Array.isArray(db.todos)) db.todos = [];
+  if (!Array.isArray(db.seating) || db.seating.length !== db.students.length) db.seating = db.students.map(s => s.id);
+  if (!Array.isArray(db.seatHistory)) db.seatHistory = [];
+  if (!Array.isArray(db.dutyOrder) || db.dutyOrder.length !== db.students.length) db.dutyOrder = db.students.map(s => s.id);
+  if (!db.duty || !db.duty.mon) db.duty = buildDutyFromOrder(db.dutyOrder);
+  if (!db.attendance || typeof db.attendance !== 'object') db.attendance = {};
+  if (!Array.isArray(db.homework)) db.homework = fresh.homework;
+  if (!Array.isArray(db.journal)) db.journal = [];
+  if (!Array.isArray(db.activities)) db.activities = fresh.activities;
+  if (!db.motto) db.motto = fresh.motto;
+  return db;
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return normalizeDB(JSON.parse(raw));
+  } catch (err) {
+    console.warn('读取本机数据失败，使用演示数据', err);
+  }
+  return seedDB();
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(DB));
+    return true;
+  } catch (err) {
+    console.warn('保存本机数据失败', err);
+    showToast('浏览器未允许保存数据，本次修改可能只在当前页面有效', true);
+    return false;
+  }
+}
+
+function loadZoom() {
+  let saved = 'md';
+  try { saved = localStorage.getItem(ZOOM_KEY) || 'md'; } catch (err) {}
+  if (!ZOOMS.some(z => z.id === saved)) saved = 'md';
+  zoomKey = saved;
+  applyZoom();
+}
+
+function applyZoom() {
+  const z = ZOOMS.find(x => x.id === zoomKey) || ZOOMS[1];
+  document.body.style.zoom = String(z.value);
+}
+
+function setZoom(id) {
+  if (!ZOOMS.some(z => z.id === id)) return;
+  zoomKey = id;
+  try { localStorage.setItem(ZOOM_KEY, id); } catch (err) {}
+  applyZoom();
+}
+
+function studentById(id) { return DB.students.find(s => s.id === id); }
+function studentName(id) { const s = studentById(id); return s ? s.name : '未知同学'; }
+function pointTypeById(id) { return DB.pointTypes.find(t => t.id === id); }
+function totalPoints() { return DB.students.reduce((sum, s) => sum + (Number(s.points) || 0), 0); }
+
+function sortedStudents() {
+  return DB.students.slice().sort((a, b) => b.points - a.points || a.no - b.no);
+}
+
+function ranking() {
+  return sortedStudents().map((s, i) => ({ rank: i + 1, student: s }));
+}
+
+function openRectifyCount() {
+  return DB.notices.filter(n => n.type === 'rectify' && n.status === 'open').length;
+}
+
+function openTodoCount() {
+  return DB.todos.filter(t => !t.done).length;
+}
+
+function todayDuty() {
+  const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const id = map[new Date().getDay()];
+  return id === 'sun' ? null : { id, ...DUTY_PLAN.find(d => d.id === id), tasks: DB.duty[id] || [] };
+}
+
+function attendanceToday() {
+  return DB.attendance[dateKey()] || {};
+}
+
+function attendanceStatus(sid) {
+  return attendanceToday()[sid] || 'present';
+}
+
+function attendanceCounts() {
+  const att = attendanceToday();
+  const counts = { present: 0, late: 0, leave: 0, absent: 0 };
+  DB.students.forEach(s => {
+    const st = att[s.id] || 'present';
+    if (counts[st] != null) counts[st]++;
+  });
+  return counts;
+}
+
+function examById(id) { return DB.exams.find(e => e.id === id); }
+function examTotal(exam, sid) {
+  return SUBJECTS.reduce((sum, sub) => sum + (Number(exam.scores[sid] && exam.scores[sid][sub.id]) || 0), 0);
+}
+function examTotalFull() { return SUBJECTS.reduce((sum, sub) => sum + sub.full, 0); }
+
+function gradeSnapshot(exam) {
+  const rows = DB.students.map(s => {
+    const total = examTotal(exam, s.id);
+    return { sid: s.id, name: s.name, no: s.no, total };
+  }).sort((a, b) => b.total - a.total || a.no - b.no);
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  const totalFull = examTotalFull();
+  const totals = rows.map(r => r.total);
+  const avg = totals.reduce((a, b) => a + b, 0) / (totals.length || 1);
+  const max = Math.max(...totals);
+  const min = Math.min(...totals);
+  const passLine = totalFull * 0.6;
+  const passRate = totals.filter(t => t >= passLine).length / (totals.length || 1) * 100;
+  const subjectAvgs = SUBJECTS.map(sub => {
+    const scores = DB.students.map(s => Number(exam.scores[s.id] && exam.scores[s.id][sub.id]) || 0);
+    const average = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
+    return { ...sub, average, ratio: average / sub.full * 100 };
+  });
+  return { rows, avg, max, min, passRate, subjectAvgs, totalFull };
+}
+
+function seededShuffleSeed() { return 20260901; }
+
+
+const ICON_PATHS = {
+  screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  megaphone: '<path d="M3 11v3a1 1 0 0 0 1 1h3l9 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M8 15v4a2 2 0 0 0 4 0v-3"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+  broom: '<path d="m15 4 5 5"/><path d="M13 6 4 15l5 5L18 11l-5-5Z"/><path d="m7 13 4 4"/><path d="m3 18 3 3"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="m8.2 13.5-1.3 8L12 19l5.1 2.5-1.3-8"/>',
+  chart: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/>',
+  checklist: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 10 2 2 4-4"/><path d="M8 16h8"/>',
+  grid: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/>',
+  sparkles: '<path d="m12 3-1.7 4.3L6 9l4.3 1.7L12 15l1.7-4.3L18 9l-4.3-1.7L12 3Z"/><path d="m19 15-.9 2.1L16 18l2.1.9L19 21l.9-2.1L22 18l-2.1-.9L19 15Z"/><path d="m5 14-.8 1.7L2.5 16.5l1.7.8L5 19l.8-1.7 1.7-.8-1.7-.8L5 14Z"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a4.5 4.5 0 0 1 5.5 4.4"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M8 7h7"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3.1 7.8 7.5 9.5 4.4-1.7 7.5-5 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.1 2.1 4.3-4.3"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17h2"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>'
+};
+
+function ico(name, tone = '') {
+  const paths = ICON_PATHS[name] || ICON_PATHS.sparkles;
+  return `<span class="ico ${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg></span>`;
+}
+
+function bigCard(view, title, desc, icon, tone, primary = false) {
+  return `<button class="big-card${primary ? ' primary' : ''}" type="button" data-go="${view}">
+    ${ico(icon, tone)}
+    <span class="big-copy"><b>${esc(title)}</b></span>
+    <span class="big-arrow" aria-hidden="true">›</span>
+  </button>`;
+}
+
+function pageHeader(title, lead) {
+  return `<div class="page-head compact"><h1>${esc(title)}</h1></div>`;
+}
+
+
+function lineChart(labels, series) {
+  const values = series.flatMap(s => s.values).filter(Number.isFinite);
+  if (!labels.length || !values.length) return '<div class="empty">暂无成绩趋势数据</div>';
+  const W = 640, H = 240, padL = 47, padR = 24, padT = 24, padB = 46;
+  let lo = Math.min(...values), hi = Math.max(...values);
+  const span = Math.max(1, hi - lo);
+  lo = Math.floor((lo - span * 0.16) / 5) * 5;
+  hi = Math.ceil((hi + span * 0.12) / 5) * 5;
+  if (hi <= lo) hi = lo + 10;
+  const x = i => labels.length === 1 ? W / 2 : padL + i * (W - padL - padR) / (labels.length - 1);
+  const y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="成绩趋势折线图">`;
+  for (let t = 0; t <= 4; t++) {
+    const val = lo + (hi - lo) * t / 4;
+    const yy = y(val);
+    svg += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#eef1f4" stroke-width="1"/>`;
+    svg += `<text x="${padL - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#98a2b3">${Math.round(val)}</text>`;
+  }
+  labels.forEach((label, i) => {
+    svg += `<text x="${x(i).toFixed(1)}" y="${H - 15}" text-anchor="middle" font-size="10.5" fill="#6b7280">${esc(label)}</text>`;
+  });
+  series.forEach((s, si) => {
+    const pts = s.values.map((v, i) => [x(i), y(v)]);
+    if (!pts.length) return;
+    if (si === 0 && pts.length > 1) {
+      const area = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} ` +
+        pts.slice(1).map(p => `L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') +
+        ` L ${pts[pts.length - 1][0].toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+      svg += `<path d="${area}" fill="${s.fill || 'rgba(54,95,128,.07)'}"/>`;
+    }
+    const path = pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    svg += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${si === 0 ? 2.6 : 2}" stroke-linecap="round" stroke-linejoin="round" ${si > 0 ? 'stroke-dasharray="5 5"' : ''}/>`;
+    pts.forEach((p, i) => {
+      if (si === 0) {
+        const labelX = pts.length > 1 && i === 0 ? p[0] + 5 : (pts.length > 1 && i === pts.length - 1 ? p[0] - 5 : p[0]);
+        const anchor = pts.length > 1 && i === 0 ? 'start' : (pts.length > 1 && i === pts.length - 1 ? 'end' : 'middle');
+        svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#fff" stroke="${s.color}" stroke-width="2.4"><title>${esc(s.name)}：${s.values[i]}</title></circle>`;
+        svg += `<text x="${labelX.toFixed(1)}" y="${(p[1] - 10).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="${s.color}">${s.values[i]}</text>`;
+      } else {
+        svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="${s.color}"><title>${esc(s.name)}：${Number(s.values[i]).toFixed(1)}</title></circle>`;
+      }
+    });
+  });
+  svg += '</svg>';
+  return svg;
+}
+
+function chartLegend(series) {
+  return `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+}
+
+
+const VIEWS = ['home', 'more', 'screen', 'notices', 'duty', 'points', 'grades', 'todos', 'seating', 'custom', 'attendance', 'homework', 'journal', 'activities', 'data'];
+
+const VIEW_TITLES = {
+  home: 'AI班级管理系统',
+  more: '更多班务',
+  screen: '教室大屏',
+  notices: '通知与整改',
+  duty: '值日安排',
+  points: '积分与抽奖',
+  grades: '成绩分析',
+  todos: '本周待办',
+  seating: '智能排座',
+  custom: 'AI班级定制',
+  attendance: '学生考勤',
+  homework: '作业收缴',
+  journal: '纪律与巡查',
+  activities: '主题班会与活动',
+  data: '名单与数据'
+};
+
+function showToast(message, isError = false) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.className = 'toast show' + (isError ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 2500);
+}
+
+function openModal(title, body, foot = '') {
+  const box = document.getElementById('modal-in');
+  if (!box) return;
+  box.innerHTML = `<div class="modal-head"><h2>${esc(title)}</h2><button class="modal-close" type="button" data-action="closeModal" aria-label="关闭">×</button></div>
+    <div class="modal-body">${body}</div>${foot ? `<div class="modal-foot">${foot}</div>` : ''}`;
+  const dlg = document.getElementById('modal');
+  if (!dlg.open) dlg.showModal();
+}
+
+function closeModal() {
+  const dlg = document.getElementById('modal');
+  if (dlg && dlg.open) dlg.close();
+}
+
+function viewFromHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  return VIEWS.includes(h) ? h : 'home';
+}
+
+function navigate(view, opts = {}) {
+  if (!VIEWS.includes(view)) view = 'home';
+  closeModal();
+  seatPick = null;
+  const depth = opts.replace ? (opts.depth || 0) : ((state.depth || 0) + 1);
+  state = { view, param: null, depth };
+  if (opts.history !== false) {
+    try {
+      if (opts.replace) history.replaceState({ view, depth }, '', view === 'home' ? '#home' : `#${view}`);
+      else history.pushState({ view, depth }, '', view === 'home' ? '#home' : `#${view}`);
+    } catch (err) {}
+  }
+  render({ keepScroll: opts.keepScroll });
+}
+
+function goBack() {
+  if ((state.depth || 0) > 0) history.back();
+  else navigate('home', { replace: true, depth: 0 });
+}
+
+function render(opts = {}) {
+  const oldScroll = window.scrollY;
+  const main = document.getElementById('main');
+  const title = document.getElementById('ttl');
+  const back = document.getElementById('back');
+  const topbar = document.getElementById('topbar');
+  if (!main) return;
+  title.textContent = VIEW_TITLES[state.view] || 'AI班级管理系统';
+  const isHome = state.view === 'home';
+  back.classList.toggle('hidden', isHome);
+  topbar.classList.toggle('no-back', isHome);
+  main.className = state.view === 'screen' ? 'screen-main' : 'wrap';
+  main.innerHTML = renderView();
+  if (opts.keepScroll) window.scrollTo(0, oldScroll);
+  else window.scrollTo(0, 0);
+  tickClock();
+}
+
+function tickClock() {
+  const clock = document.getElementById('liveClock');
+  const day = document.getElementById('liveDay');
+  if (!clock) return;
+  const now = new Date();
+  clock.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  if (day) day.textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAY_CN[now.getDay()]}`;
+}
+
+
+const NOTICE_META = {
+  rectify: { label: '整改', badge: 'red' },
+  notice: { label: '通知', badge: 'blue' },
+  remind: { label: '提醒', badge: 'amber' }
+};
+
+const ATT_META = {
+  present: { label: '出勤', cls: 'present' },
+  late: { label: '迟到', cls: 'late' },
+  leave: { label: '请假', cls: 'leave' },
+  absent: { label: '缺勤', cls: 'absent' }
+};
+
+function renderHome() {
+  const now = new Date();
+  const att = attendanceCounts();
+  const rectify = openRectifyCount();
+  const todos = openTodoCount();
+  const urgent = DB.notices.find(n => n.type === 'rectify' && n.status === 'open' && n.pinned)
+    || DB.notices.find(n => n.type === 'rectify' && n.status === 'open');
+  let html = `
+    <section class="hero">
+      <div>
+        <div class="eyebrow">${TERM_LABEL}</div>
+        <h1>${CLASS_NAME}</h1>
+        <p>${SCHOOL_NAME} · 班主任工作台</p>
+      </div>
+      <div class="classmark" aria-hidden="true">26</div>
+    </section>
+    <div class="stats" aria-label="班级概览">
+      <div class="stat"><b>${DB.students.length}</b><span>班级人数</span></div>
+      <div class="stat green"><b>${att.present}</b><span>今日出勤</span></div>
+      <div class="stat ${rectify ? 'red' : ''}"><b>${rectify}</b><span>待整改</span></div>
+      <div class="stat ${todos ? 'amber' : ''}"><b>${todos}</b><span>本周待办</span></div>
+    </div>`;
+  if (urgent) {
+    html += `<button class="alert-strip" type="button" data-go="notices" aria-label="查看待整改通知">
+      <span class="alert-dot"></span><b>待整改</b><span>${esc(urgent.title)}</span><i aria-hidden="true">›</i>
+    </button>`;
+  }
+  html += bigCard('screen', '教室大屏', '学生端展示 · 通知 / 值日 / 积分 / 待办', 'screen', 'blue', true);
+  html += bigCard('notices', '通知与整改', '发布班级通知，及时跟进整改', 'megaphone', 'red');
+  html += bigCard('points', '积分与抽奖', '加减分 · 排行榜 · 每周五抽奖', 'award', 'amber');
+  html += bigCard('grades', '成绩分析', '批量录入成绩 · 趋势曲线 · 学科对比', 'chart', 'blue');
+  html += bigCard('more', '更多班务', '值日 · 待办 · 排座 · 考勤 · AI 定制', 'sliders', 'gray');
+  html += `<div class="home-foot">${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAY_CN[now.getDay()]} · 离线版</div>`;
+  return html;
+}
+
+function renderMore() {
+  return pageHeader('更多班务')
+    + `<div class="section-head"><h2>日常管理</h2></div>`
+    + bigCard('attendance', '学生考勤', '', 'users', 'blue')
+    + bigCard('homework', '作业收缴', '', 'book', 'green')
+    + bigCard('journal', '纪律与巡查', '', 'shield', 'amber')
+    + bigCard('duty', '值日安排', '', 'broom', 'teal')
+    + bigCard('todos', '本周待办', '', 'checklist', 'violet')
+    + bigCard('activities', '主题班会与活动', '', 'calendar', 'red')
+    + `<div class="section-head"><h2>智能与数据</h2></div>`
+    + bigCard('custom', 'AI班级定制', '', 'sparkles', 'amber')
+    + bigCard('seating', '智能排座', '', 'grid', 'teal')
+    + bigCard('data', '名单与数据', '', 'sliders', 'gray');
+}
+
+function noticeTypeBadge(type) {
+  const meta = NOTICE_META[type] || NOTICE_META.notice;
+  return `<span class="badge ${meta.badge}">${meta.label}</span>`;
+}
+
+function noticeCard(n) {
+  const done = n.status === 'done';
+  const isRect = n.type === 'rectify';
+  const toggleLabel = done ? '重新打开' : (isRect ? '标记已整改' : '标为完成');
+  return `<article class="notice ${n.pinned ? 'pinned' : ''} ${done ? 'done' : ''}">
+    <div class="notice-top">
+      ${noticeTypeBadge(n.type)}
+      ${n.pinned ? '<span class="badge amber">置顶</span>' : ''}
+      ${done ? '<span class="badge green">已完成</span>' : ''}
+      <span class="badge gray">${timeAgo(n.createdAt)}</span>
+    </div>
+    <h3>${esc(n.title)}</h3>
+    <p>${esc(n.body)}</p>
+    <div class="notice-meta">
+      <span>${fmtDateTime(n.createdAt)} 发布</span>
+      <span class="notice-actions">
+        <button class="btn xs ${done ? 'ghost' : isRect ? 'green' : 'soft'}" type="button" data-action="toggleNotice" data-id="${esc(n.id)}">${toggleLabel}</button>
+        <button class="btn xs ghost" type="button" data-action="deleteNotice" data-id="${esc(n.id)}">删除</button>
+      </span>
+    </div>
+  </article>`;
+}
+
+function renderNotices() {
+  const list = DB.notices.slice().sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'open' ? -1 : 1;
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+  const open = list.filter(n => n.status === 'open');
+  const done = list.filter(n => n.status !== 'open');
+  let html = pageHeader('通知与整改');
+  html += `<div class="row" style="margin-bottom:12px"><button class="btn full" type="button" data-action="openNoticeForm">＋ 发布通知或整改</button></div>`;
+  if (!open.length) {
+    html += `<div class="card"><div class="empty"><div class="empty-mark">✓</div>目前没有待处理的通知或整改。</div></div>`;
+  } else {
+    html += open.map(noticeCard).join('');
+  }
+  if (done.length) {
+    html += `<details class="card" style="margin-top:12px">
+      <summary class="details-head"><span>已完成 / 已结束（${done.length}）</span><span class="chev">›</span></summary>
+      <div style="margin-top:12px">${done.map(noticeCard).join('')}</div>
+    </details>`;
+  }
+  return html;
+}
+
+
+function currentWeekDraws() {
+  const week = weekKeyOf();
+  return DB.draws.filter(d => d.week === week);
+}
+
+function eligibleLotteryStudents() {
+  const drawn = new Set(currentWeekDraws().map(d => d.sid));
+  return sortedStudents().slice(0, 10).filter(s => !drawn.has(s.id));
+}
+
+function renderPoints() {
+  const ranked = ranking();
+  const top3 = ranked.slice(0, 3);
+  const top10 = ranked.slice(0, 10);
+  const draws = currentWeekDraws();
+  const drawnIds = new Set(draws.map(d => d.sid));
+  const eligible = top10.filter(x => !drawnIds.has(x.student.id));
+  const addTypes = DB.pointTypes.filter(t => Number(t.delta) >= 0);
+  const deductTypes = DB.pointTypes.filter(t => Number(t.delta) < 0);
+  const studentsByNo = DB.students.slice().sort((a, b) => a.no - b.no);
+  let html = pageHeader('积分与抽奖');
+
+  html += `<form class="card" data-form="addPoint">
+    <div class="card-head"><h2>记录积分</h2></div>
+    <div class="form-row">
+      <div class="field"><label for="pt-sid">学生</label><select id="pt-sid" name="sid" required><option value="">请选择学生</option>${studentsByNo.map(s => `<option value="${esc(s.id)}">${esc(s.name)}（${s.points}分）</option>`).join('')}</select></div>
+      <div class="field"><label for="pt-pid">积分事项</label><select id="pt-pid" name="pid" required><option value="">请选择事项</option>
+        ${addTypes.length ? `<optgroup label="加分">${addTypes.map(t => `<option value="${esc(t.id)}">${esc(t.label)}（+${t.delta}分）</option>`).join('')}</optgroup>` : ''}
+        ${deductTypes.length ? `<optgroup label="扣分">${deductTypes.map(t => `<option value="${esc(t.id)}">${esc(t.label)}（${t.delta}分）</option>`).join('')}</optgroup>` : ''}
+      </select></div>
+    </div>
+    <div class="field"><label for="pt-note">备注（可选）</label><input id="pt-note" type="text" name="note" maxlength="40" placeholder="例如：数学作业按时完成"></div>
+    <button class="btn full" type="submit">确认记录积分</button>
+  </form>`;
+
+  html += `<div class="section-head"><h2>班级积分榜</h2></div>`;
+  html += `<div class="podium">${top3.map(x => `<div class="podium-item p${x.rank}">
+    <div class="podium-rank">第 ${x.rank} 名</div>
+    <div class="podium-name">${esc(x.student.name)}</div>
+    <div class="podium-score">${x.student.points}<small> 分</small></div>
+  </div>`).join('')}</div>`;
+
+  html += `<section class="card">
+    <div class="card-head"><h2>周五抽奖</h2><span class="badge amber">${draws.length}/10 已开奖</span></div>
+    <form data-form="drawLottery">
+      <div class="row" style="align-items:flex-end">
+        <div class="field grow" style="margin-bottom:0"><label for="prize-select">本次奖品</label><select id="prize-select" name="prize">${DB.prizes.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select></div>
+        <button class="btn accent" type="submit" ${eligible.length ? '' : 'disabled'}>${eligible.length ? '抽取幸运星' : '本周已抽完'}</button>
+      </div>
+    </form>
+    <div class="form-note">待抽奖：${eligible.length} 人</div>
+    ${draws.length ? `<div class="divider"></div><div class="field-label" style="margin-bottom:5px">本周已开奖</div><ul class="log-list">${draws.slice().reverse().map(d => `<li class="log-row"><span class="badge amber">${esc(d.prize)}</span><span class="log-main">${esc(studentName(d.sid))}</span><span class="log-time">${fmtDateTime(d.at)}</span></li>`).join('')}</ul>` : ''}
+  </section>`;
+
+  const rowHtml = item => {
+    const s = item.student;
+    const flag = item.rank <= 10 ? `<span class="rflag">${drawnIds.has(s.id) ? '已抽奖' : '抽奖资格'}</span>` : '';
+    return `<li class="rank-row ${item.rank <= 3 ? 'top3' : item.rank <= 10 ? 'top10' : ''}">
+      <span class="rank-no">${item.rank}</span><span class="rname">${esc(s.name)}</span>${flag}<span class="rpts">${s.points}</span>
+    </li>`;
+  };
+  html += `<section class="card">
+    <div class="card-head"><h2>前 10 名 · 抽奖资格</h2><span class="badge amber">每周五开奖</span></div>
+    <ol class="rank-list">${top10.map(rowHtml).join('')}</ol>
+  </section>`;
+
+  const logs = DB.pointLogs.slice(-8).reverse();
+  html += `<section class="card">
+    <div class="card-head"><h2>最近积分动态</h2><span class="badge gray">最近 8 条</span></div>
+    ${logs.length ? `<ul class="log-list">${logs.map(l => `<li class="log-row">
+      <span class="log-delta ${l.delta >= 0 ? 'plus' : 'minus'}">${l.delta >= 0 ? '+' : ''}${l.delta}</span>
+      <span class="log-main"><b style="font-weight:550">${esc(studentName(l.sid))}</b> · ${esc(l.label)}${l.note ? ` · ${esc(l.note)}` : ''}</span>
+      <span class="log-time">${timeAgo(l.at)}</span>
+    </li>`).join('')}</ul>` : '<div class="empty" style="padding:13px 6px">暂无积分记录</div>'}
+  </section>`;
+
+  if (ranked.length > 10) {
+    html += `<details class="card">
+      <summary class="details-head"><span>查看全部 ${DB.students.length} 名同学</span><span class="chev">›</span></summary>
+      <ol class="rank-list" style="margin-top:10px">${ranked.slice(10).map(rowHtml).join('')}</ol>
+    </details>`;
+  }
+  return html;
+}
+
+function renderGrades() {
+  if (!DB.exams.length) {
+    return pageHeader('成绩分析')
+      + `<div class="card"><div class="empty"><div class="empty-mark">＋</div>暂无考试数据<div style="margin-top:12px"><button class="btn" data-action="openGradeImport">批量录入成绩</button></div></div></div>`;
+  }
+  if (!DB.exams.some(e => e.id === gradeExamId)) gradeExamId = DB.exams[DB.exams.length - 1].id;
+  if (!DB.students.some(s => s.id === gradeStudentId)) gradeStudentId = DB.students[0].id;
+  const exam = examById(gradeExamId);
+  const snap = gradeSnapshot(exam);
+  const examsByDate = DB.exams.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const examIdx = examsByDate.findIndex(e => e.id === exam.id);
+  const prevExam = examIdx > 0 ? examsByDate[examIdx - 1] : null;
+  const prevAvg = prevExam ? gradeSnapshot(prevExam).avg : null;
+  const subsByRatio = snap.subjectAvgs.slice().sort((a, b) => b.ratio - a.ratio);
+  const strongest = subsByRatio[0];
+  const weakest = subsByRatio[subsByRatio.length - 1];
+  const focusRow = snap.rows.find(r => r.sid === gradeStudentId);
+  const labels = examsByDate.map(e => e.name.length > 7 ? e.name.slice(0, 7) : e.name);
+  const studentSeries = examsByDate.map(e => examTotal(e, gradeStudentId));
+  const classSeries = examsByDate.map(e => Number(gradeSnapshot(e).avg.toFixed(1)));
+  const series = [
+    { name: studentName(gradeStudentId), color: '#365f80', fill: 'rgba(54,95,128,.08)', values: studentSeries },
+    { name: '班级均分', color: '#aebac6', values: classSeries }
+  ];
+  let html = pageHeader('成绩分析');
+  html += `<div class="card">
+    <div class="row" style="align-items:flex-end">
+      <div class="field grow" style="margin-bottom:0"><label for="exam-select">当前考试</label><select id="exam-select" data-change="selectExam">${DB.exams.map(e => `<option value="${esc(e.id)}" ${e.id === exam.id ? 'selected' : ''}>${esc(e.name)}（${fmtDateCN(e.date)}）</option>`).join('')}</select></div>
+      <button class="btn soft" type="button" data-action="openGradeImport">批量录入</button>
+    </div>
+  </div>`;
+  html += `<div class="metric-row">
+    <div class="metric"><b>${snap.avg.toFixed(1)}</b><span>班级均分 / ${snap.totalFull}</span></div>
+    <div class="metric"><b>${snap.max}</b><span>班级最高分</span></div>
+    <div class="metric"><b>${snap.passRate.toFixed(1)}%</b><span>总分及格率</span></div>
+  </div>`;
+  html += `<section class="card">
+    <div class="card-head"><h2>各科平均分</h2><span class="badge gray">得分率</span></div>
+    <div class="subject-bars">${snap.subjectAvgs.map(s => `<div class="subbar-row" title="${esc(s.name)}平均分 ${s.average.toFixed(1)} / ${s.full}">
+      <span class="subbar-name">${esc(s.name)}</span>
+      <span class="subbar-track"><span class="subbar-fill" style="display:block;width:${clamp(s.ratio, 2, 100).toFixed(1)}%"></span></span>
+      <span class="subbar-val">${s.average.toFixed(1)} / ${s.full}</span>
+    </div>`).join('')}</div>
+  </section>`;
+  html += `<section class="card">
+    <div class="card-head"><h2>学生总分趋势</h2><span class="badge blue">仅教师可见</span></div>
+    <div class="field"><label for="grade-student">选择学生</label><select id="grade-student" data-change="selectGradeStudent">${DB.students.slice().sort((a, b) => a.no - b.no).map(s => `<option value="${esc(s.id)}" ${s.id === gradeStudentId ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="row" style="margin-bottom:2px"><span class="soft-chip">${esc(studentName(gradeStudentId))}</span><span class="soft-chip">当前考试排名：第 ${focusRow ? focusRow.rank : '—'} 名</span><span class="soft-chip">总分 ${focusRow ? focusRow.total : '—'} / ${snap.totalFull}</span></div>
+    <div class="chart-box">${lineChart(labels, series)}</div>
+    ${chartLegend(series)}
+  </section>`;
+  html += `<section class="card">
+    <div class="card-head"><h2>自动学情速览</h2><span class="badge violet">规则生成</span></div>
+    <ul class="insight-list">
+      <li>优势学科：<b>${esc(strongest.name)}</b>，平均得分率 ${strongest.ratio.toFixed(1)}%。</li>
+      <li>需要加强：<b>${esc(weakest.name)}</b>，平均得分率 ${weakest.ratio.toFixed(1)}%。</li>
+      ${prevExam ? `<li>与「${esc(prevExam.name)}」相比，班级总分均分${snap.avg >= prevAvg ? '提高' : '下降'} <b>${Math.abs(snap.avg - prevAvg).toFixed(1)} 分</b>。</li>` : '<li>暂无更早考试可比较。</li>'}
+    </ul>
+  </section>`;
+  html += `<details class="card">
+    <summary class="details-head"><span>查看全班成绩明细（${DB.students.length} 人）</span><span class="chev">›</span></summary>
+    <div class="grade-table-wrap" style="margin-top:11px"><table class="grades">
+      <thead><tr><th>排名</th><th>姓名</th><th class="num">总分</th><th class="num">与班均差</th></tr></thead>
+      <tbody>${snap.rows.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td class="num">${r.total}</td><td class="num">${r.total - snap.avg >= 0 ? '+' : ''}${(r.total - snap.avg).toFixed(1)}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </details>`;
+  return html;
+}
+
+function renderTodos() {
+  const open = DB.todos.filter(t => !t.done).sort((a, b) => {
+    const byDue = String(a.due).localeCompare(String(b.due));
+    if (byDue) return byDue;
+    return (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0);
+  });
+  const done = DB.todos.filter(t => t.done).sort((a, b) => String(b.due).localeCompare(String(a.due)));
+  const subjects = ['班级', '语文', '数学', '英语', '物理', '化学', '生物', '其他'];
+  const taskHtml = t => {
+    const due = dueInfo(t.due);
+    return `<div class="todo ${t.done ? 'is-done' : ''}">
+      <button class="todo-check" type="button" data-action="toggleTodo" data-id="${esc(t.id)}" aria-label="${t.done ? '标记为未完成' : '标记为已完成'}" aria-pressed="${t.done ? 'true' : 'false'}">${t.done ? '✓' : ''}</button>
+      <div class="todo-body">
+        <p class="todo-title">${esc(t.title)}</p>
+        <div class="todo-meta">
+          <span class="badge gray">${esc(t.subject || '班级')}</span>
+          ${t.priority === 'high' ? '<span class="badge red">重要</span>' : ''}
+          ${t.done ? `<span>已完成</span>` : `<span class="${due.over || due.soon ? 'due-over' : ''}">${fmtDateCN(t.due)} · ${due.text}</span>`}
+        </div>
+      </div>
+      <button class="todo-x" type="button" data-action="deleteTodo" data-id="${esc(t.id)}" aria-label="删除这条待办">×</button>
+    </div>`;
+  };
+  let html = pageHeader('本周待办');
+  html += `<form class="card" data-form="addTodo">
+    <div class="card-head"><h2>发布待办</h2></div>
+    <div class="field"><label for="todo-title">任务内容</label><input id="todo-title" type="text" name="title" maxlength="60" required placeholder="例如：交物理实验报告"></div>
+    <div class="form-row">
+      <div class="field"><label for="todo-due">截止日期</label><input id="todo-due" type="date" name="due" value="${addDaysKey(1)}" required></div>
+      <div class="field"><label for="todo-subject">学科 / 类别</label><select id="todo-subject" name="subject">${subjects.map(s => `<option>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label for="todo-priority">优先级</label><select id="todo-priority" name="priority"><option value="normal">普通</option><option value="high">重要</option></select></div>
+    <button class="btn full" type="submit">添加到本周待办</button>
+  </form>`;
+  html += `<div class="section-head"><h2>进行中</h2><small>${open.length} 项</small></div>`;
+  html += open.length ? open.map(taskHtml).join('') : `<div class="card"><div class="empty"><div class="empty-mark">✓</div>本周待办已全部完成。</div></div>`;
+  if (done.length) {
+    html += `<details class="card" style="margin-top:13px">
+      <summary class="details-head"><span>已完成（${done.length}）</span><span class="chev">›</span></summary>
+      <div style="margin-top:11px">${done.map(taskHtml).join('')}</div>
+    </details>`;
+  }
+  return html;
+}
+
+
+function renderDuty() {
+  const today = todayDuty();
+  let html = pageHeader('值日安排');
+  html += `<div class="row" style="margin-bottom:12px">
+    <button class="btn grow" type="button" data-action="rotateDuty">一键轮换本周值日</button>
+  </div>`;
+  DUTY_PLAN.forEach(day => {
+    const isToday = today && today.id === day.id;
+    const tasks = DB.duty[day.id] || [];
+    html += `<section class="duty-day ${isToday ? 'today' : ''}">
+      <div class="duty-head"><h3>${day.label} ${isToday ? '<span class="badge blue">今天</span>' : ''}</h3>
+      <button class="btn xs ghost" type="button" data-action="editDuty" data-day="${day.id}">编辑</button></div>
+      ${tasks.map(t => `<div class="duty-task"><span class="duty-name">${esc(t.label)}</span><span class="duty-students">${t.sids.map(studentName).map(esc).join('、')}</span></div>`).join('')}
+    </section>`;
+  });
+  return html;
+}
+
+function renderSeating() {
+  let html = pageHeader('智能排座');
+  html += `<div class="row" style="margin-bottom:12px">
+    <button class="btn grow" type="button" data-action="generateSeating">一键智能排座</button>
+    <button class="btn soft" type="button" data-action="undoSeating" ${DB.seatHistory.length ? '' : 'disabled'}>撤销上次</button>
+  </div>`;
+  html += `<div class="seat-wrap"><div class="seat-board"><div class="board-front" aria-hidden="true"></div>`;
+  for (let r = 0; r < Math.ceil(DB.seating.length / 8); r++) {
+    html += `<div class="seat-row"><span class="row-label">第${r + 1}排</span><div class="pairs">`;
+    for (let p = 0; p < 4; p++) {
+      html += '<div class="pair">';
+      for (let k = 0; k < 2; k++) {
+        const idx = r * 8 + p * 2 + k;
+        const sid = DB.seating[idx];
+        if (!sid) { html += '<span></span>'; continue; }
+        const s = studentById(sid);
+        html += `<button class="seat ${seatPick === idx ? 'selected' : ''}" type="button" data-action="seatPick" data-index="${idx}" aria-label="${esc(studentName(sid))}，${seatPick === idx ? '已选中' : '点击选择'}"><b>${esc(studentName(sid))}</b><small>${s ? pad2(s.no) + '号' : ''}</small></button>`;
+      }
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  html += `</div></div>
+    <div class="seat-note"><span>最近排座：${fmtDateTime(DB.seatingUpdatedAt)}</span><span>${seatPick == null ? '' : '已选：' + esc(studentName(DB.seating[seatPick]))}</span></div>`;
+  return html;
+}
+
+function renderCustom() {
+  const profile = DB.aiProfile;
+  let html = pageHeader('AI班级定制');
+  html += `<form class="card" data-form="customize">
+    <div class="field"><label for="custom-prompt">班级特点与需求</label><textarea id="custom-prompt" name="prompt" rows="4" required placeholder="例如：作业容易拖拉，希望多鼓励主动提问和认真值日，同时加强手机管理。">${profile ? esc(profile.prompt) : ''}</textarea></div>
+    <button class="btn accent full" type="submit">生成班级定制方案</button>
+  </form>`;
+  if (profile) {
+    const appliedCount = profile.ideas.filter(i => DB.pointTypes.some(t => t.label === i.label && Number(t.delta) === Number(i.delta))).length;
+    const allApplied = profile.ideas.length > 0 && appliedCount === profile.ideas.length && DB.motto === profile.motto;
+    html += `<section class="card">
+      <div class="card-head"><div><h2>定制建议</h2><p class="card-sub">${esc(profile.summary)}</p></div><span class="badge ${allApplied ? 'green' : 'amber'}">${allApplied ? '已应用' : '待应用'}</span></div>
+      <div class="eyebrow">班级寄语</div>
+      <div class="slogan-preview">“${esc(profile.motto)}”</div>
+      <div class="divider"></div>
+      <div class="eyebrow">积分事项建议</div>
+      <div class="idea-list">${profile.ideas.map(i => {
+        const applied = DB.pointTypes.some(t => t.label === i.label && Number(t.delta) === Number(i.delta));
+        return `<div class="idea ${applied ? 'applied' : ''}">
+          <div class="grow"><div class="iname">${esc(i.label)} ${applied ? '<span class="badge green" style="margin-left:4px">已加入</span>' : ''}</div><div class="idesc">${esc(i.advice)}</div></div>
+          <div class="ival ${i.delta >= 0 ? 'plus' : 'minus'}">${i.delta >= 0 ? '+' : ''}${i.delta} 分</div>
+        </div>`;
+      }).join('')}</div>
+      ${!profile.ideas.length ? '<div class="empty" style="padding:14px 4px">未匹配到关键词</div>' : ''}
+      <div class="row" style="margin-top:13px"><button class="btn ${allApplied ? 'soft' : ''}" type="button" data-action="applyAiPlan" ${profile.ideas.length ? '' : 'disabled'}>${allApplied ? '方案已在应用中' : '应用方案到本班'}</button><button class="btn ghost" type="button" data-action="clearAiPlan">清除方案</button></div>
+      <p class="form-note">生成时间：${fmtDateTime(profile.generatedAt)}</p>
+    </section>`;
+  } else {
+    html += `<div class="card"><div class="empty"><div class="empty-mark">✧</div>暂无定制方案</div></div>`;
+  }
+  return html;
+}
+
+function renderAttendance() {
+  const counts = attendanceCounts();
+  const now = new Date();
+  let html = pageHeader('学生考勤');
+  html += `<div class="eyebrow" style="margin:-5px 1px 11px">${fmtDateCN(dateKey(now))} · ${WEEKDAY_CN[now.getDay()]}</div>`;
+  html += `<div class="att-summary">
+    <div class="att-stat present"><b>${counts.present}</b><span>出勤</span></div>
+    <div class="att-stat late"><b>${counts.late}</b><span>迟到</span></div>
+    <div class="att-stat leave"><b>${counts.leave}</b><span>请假</span></div>
+    <div class="att-stat absent"><b>${counts.absent}</b><span>缺勤</span></div>
+  </div>`;
+  html += `<div class="row" style="margin-bottom:12px"><button class="btn soft full" type="button" data-action="allPresent">一键全部出勤</button></div>`;
+  html += `<div class="att-grid">${DB.students.slice().sort((a, b) => a.no - b.no).map(s => {
+    const st = attendanceStatus(s.id);
+    const meta = ATT_META[st] || ATT_META.present;
+    return `<button class="att-chip ${meta.cls}" type="button" data-action="cycleAttendance" data-id="${esc(s.id)}"><span class="an">${esc(s.name)}</span><span class="as">${meta.label}</span></button>`;
+  }).join('')}</div>`;
+  return html;
+}
+
+function renderData() {
+  let html = pageHeader('名单与数据');
+  html += `<section class="card">
+    <div class="card-head"><h2>学生名单</h2><span class="badge gray">${DB.students.length} 人</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn soft" type="button" data-action="openRosterEdit">修改学生名单</button></div>
+  </section>`;
+  html += `<section class="card">
+    <div class="card-head"><h2>备份与恢复</h2><span class="badge blue">JSON</span></div>
+    <div class="row">
+      <button class="btn soft" type="button" data-action="exportData">导出备份</button>
+      <button class="btn soft" type="button" data-action="triggerImport">导入备份</button>
+      <input type="file" id="importBackup" accept=".json,application/json" hidden>
+    </div>
+  </section>`;
+  html += `<section class="card danger-zone">
+    <h2>恢复演示数据</h2>
+    <p class="card-sub">清空本机全部修改</p>
+    <div class="row" style="margin-top:12px"><button class="btn danger sm" type="button" data-action="resetDemo">恢复初始演示数据</button></div>
+  </section>`;
+  html += `<section class="card">
+    <div class="card-head"><h2>版本信息</h2><span class="badge gray">离线单文件</span></div>
+    <div class="data-note">
+      <p>数据保存在当前浏览器，不跨设备同步。</p>
+      <p>AI定制与智能排座为本地规则算法，未接入云端大模型；成绩采用粘贴录入，不含拍照 OCR。</p>
+    </div>
+  </section>`;
+  return html;
+}
+
+function openNoticesSorted() {
+  return DB.notices.filter(n => n.status === 'open').sort((a, b) => {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+}
+
+function renderScreen() {
+  const now = new Date();
+  const att = attendanceCounts();
+  const openNotices = openNoticesSorted();
+  const main = openNotices[0];
+  const top10 = sortedStudents().slice(0, 10);
+  const duty = todayDuty();
+  const todos = DB.todos.filter(t => !t.done).sort((a, b) => String(a.due).localeCompare(String(b.due))).slice(0, 6);
+  let html = `<div class="screen-wrap">
+    <section class="screen-hero">
+      <div><div class="eyebrow">${TERM_LABEL}</div><h1>${CLASS_NAME}</h1><p class="slogan">${esc(DB.motto)}</p>
+        <div class="row" style="margin-top:7px">
+          <span class="pill green">今日出勤 ${att.present}/${DB.students.length}</span>
+          ${att.late ? `<span class="pill amber">迟到 ${att.late}</span>` : ''}
+          ${att.leave ? `<span class="pill blue">请假 ${att.leave}</span>` : ''}
+          ${att.absent ? `<span class="pill red">缺勤 ${att.absent}</span>` : ''}
+        </div>
+      </div>
+      <div class="clock"><b id="liveClock">${pad2(now.getHours())}:${pad2(now.getMinutes())}</b><span id="liveDay">${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAY_CN[now.getDay()]}</span></div>
+    </section>`;
+  if (main) {
+    const meta = NOTICE_META[main.type] || NOTICE_META.notice;
+    const tag = main.type === 'rectify' ? '待整改' : main.type === 'notice' ? '班级通知' : '温馨提醒';
+    html += `<section class="screen-alert">
+      <span class="s-tag">● ${tag}</span>
+      <h2>${esc(main.title)}</h2>
+      <p>${esc(main.body)}</p>
+      <div class="meta">${timeAgo(main.createdAt)}发布${openNotices.length > 1 ? ` · 另有 ${openNotices.length - 1} 条：${openNotices.slice(1, 4).map(n => esc(n.title)).join(' / ')}${openNotices.length > 4 ? ' 等' : ''}` : ''}</div>
+    </section>`;
+  } else {
+    html += `<section class="screen-alert"><span class="s-tag">● 今日班级</span><h2>目前没有待处理的通知</h2><p>保持教室整洁，认真完成本周任务。</p></section>`;
+  }
+  html += `<div class="screen-grid">
+    <section class="screen-card screen-rank">
+      <h2>积分前 10 名</h2>
+      <div class="sub">周五抽奖资格</div>
+      <ol class="rank-list">${top10.map((s, i) => `<li class="rank-row ${i === 0 ? 'top3' : i < 3 ? 'top3' : 'top10'}"><span class="rank-no">${i + 1}</span><span class="rname">${esc(s.name)}</span><span class="rpts">${s.points} 分</span></li>`).join('')}</ol>
+    </section>
+    <section class="screen-card">
+      <h2>今日值日</h2>
+      <div class="sub">${duty ? duty.label : '周末休息'}</div>
+      ${duty && duty.tasks ? duty.tasks.map(t => `<div class="screen-duty-task"><b>${esc(t.label)}</b><span>${t.sids.map(studentName).map(esc).join('、')}</span></div>`).join('') : '<div class="empty" style="padding:12px 0">今天是周末，没有值日安排。</div>'}
+    </section>
+  </div>
+  <section class="screen-card todos-screen">
+    <h2>本周待办</h2>
+    ${todos.length ? todos.map(t => {
+      const d = dueInfo(t.due);
+      return `<div class="screen-todo"><span class="dot"></span><span>${esc(t.title)}</span><span class="sd">${fmtDateCN(t.due)} · ${d.text}</span></div>`;
+    }).join('') : '<div class="empty" style="padding:11px 0">本周待办已全部完成。</div>'}
+  </section>
+  <div class="screen-foot">AI班级管理系统 · 教室大屏</div>
+  </div>`;
+  return html;
+}
+
+function renderView() {
+  switch (state.view) {
+    case 'home': return renderHome();
+    case 'notices': return renderNotices();
+    case 'duty': return renderDuty();
+    case 'points': return renderPoints();
+    case 'grades': return renderGrades();
+    case 'todos': return renderTodos();
+    case 'seating': return renderSeating();
+    case 'custom': return renderCustom();
+    case 'attendance': return renderAttendance();
+    case 'homework': return renderHomework();
+    case 'journal': return renderJournal();
+    case 'activities': return renderActivities();
+    case 'data': return renderData();
+    case 'more': return renderMore();
+    case 'screen': return renderScreen();
+    default: return renderHome();
+  }
+}
+
+
+const HW_META = {
+  pending: { label: '待登记', cls: 'pending' },
+  done: { label: '已交', cls: 'done' },
+  excellent: { label: '优秀', cls: 'excellent' },
+  missing: { label: '未交', cls: 'missing' }
+};
+
+const JOURNAL_META = {
+  praise: { label: '表扬', badge: 'green' },
+  concern: { label: '需关注', badge: 'amber' },
+  patrol_ok: { label: '巡查正常', badge: 'blue' },
+  patrol_issue: { label: '巡查异常', badge: 'red' }
+};
+
+function homeworkCounts(hw) {
+  const counts = { pending: 0, done: 0, excellent: 0, missing: 0 };
+  DB.students.forEach(s => {
+    const st = hw.records && hw.records[s.id] ? hw.records[s.id] : 'pending';
+    counts[st in counts ? st : 'pending']++;
+  });
+  return counts;
+}
+
+function renderHomework() {
+  let html = pageHeader('作业收缴');
+  if (!DB.homework.length) {
+    return html + `<div class="card"><div class="empty"><div class="empty-mark">＋</div>暂无作业记录<div style="margin-top:12px"><button class="btn" type="button" data-action="openHomeworkForm">新建作业</button></div></div></div>`;
+  }
+  if (!homeworkCurrentId || !DB.homework.some(h => h.id === homeworkCurrentId)) homeworkCurrentId = DB.homework[0].id;
+  const hw = DB.homework.find(h => h.id === homeworkCurrentId);
+  const counts = homeworkCounts(hw);
+  html += `<div class="card">
+    <div class="row" style="align-items:flex-end">
+      <div class="field grow" style="margin-bottom:0"><label for="hw-select">作业</label><select id="hw-select" data-change="selectHomework">${DB.homework.map(h => `<option value="${esc(h.id)}" ${h.id === hw.id ? 'selected' : ''}>${esc(h.subject)} · ${esc(h.title)}（${fmtDateShort(h.due)}）</option>`).join('')}</select></div>
+      <button class="btn soft" type="button" data-action="openHomeworkForm">新建作业</button>
+    </div>
+  </div>`;
+  html += `<section class="card">
+    <div class="card-head"><div><h2>${esc(hw.title)}</h2><p class="card-sub">${esc(hw.subject)} · ${fmtDateCN(hw.due)}截止</p></div><span class="badge ${hw.pointsApplied ? 'green' : 'gray'}">${hw.pointsApplied ? '已同步扣分' : '未同步扣分'}</span></div>
+    <div class="att-summary">
+      <div class="att-stat done"><b>${counts.done + counts.excellent}</b><span>已交</span></div>
+      <div class="att-stat excellent"><b>${counts.excellent}</b><span>优秀</span></div>
+      <div class="att-stat missing"><b>${counts.missing}</b><span>未交</span></div>
+      <div class="att-stat pending"><b>${counts.pending}</b><span>待登记</span></div>
+    </div>
+    <div class="row" style="margin-bottom:11px">
+      <button class="btn soft sm" type="button" data-action="allHomeworkDone">全部已交</button>
+      <button class="btn soft sm" type="button" data-action="applyHomeworkPoints" ${hw.pointsApplied || !counts.missing ? 'disabled' : ''}>${hw.pointsApplied ? '未交已扣分' : '未交记扣分'}</button>
+    </div>
+    <div class="hw-grid">${DB.students.slice().sort((a, b) => a.no - b.no).map(s => {
+      const st = hw.records[s.id] || 'pending';
+      const m = HW_META[st] || HW_META.pending;
+      return `<button class="hw-chip ${m.cls}" type="button" data-action="cycleHomework" data-id="${esc(s.id)}"><span class="hn">${esc(s.name)}</span><span class="hs">${m.label}</span></button>`;
+    }).join('')}</div>
+    <div class="row" style="margin-top:13px"><button class="btn xs ghost" type="button" data-action="deleteHomework" data-id="${esc(hw.id)}">删除本次作业</button></div>
+  </section>`;
+  return html;
+}
+
+function renderJournal() {
+  const week = weekKeyOf();
+  const weekEvents = DB.journal.filter(e => weekKeyOf(new Date(e.at)) === week);
+  const praiseSet = new Set(weekEvents.filter(e => e.type === 'praise' && e.sid).map(e => e.sid));
+  const concernSet = new Set(weekEvents.filter(e => e.type === 'concern' && e.sid).map(e => e.sid));
+  const patrols = weekEvents.filter(e => e.type === 'patrol_ok' || e.type === 'patrol_issue');
+  const abnormal = weekEvents.filter(e => e.type === 'patrol_issue');
+  const studentsByNo = DB.students.slice().sort((a, b) => a.no - b.no);
+  let html = pageHeader('纪律与巡查');
+  html += `<div class="stats">
+    <div class="stat green"><b>${praiseSet.size}</b><span>本周表扬</span></div>
+    <div class="stat amber"><b>${concernSet.size}</b><span>需关注</span></div>
+    <div class="stat"><b>${patrols.length}</b><span>巡查次数</span></div>
+    <div class="stat ${abnormal.length ? 'red' : ''}"><b>${abnormal.length}</b><span>巡查异常</span></div>
+  </div>`;
+  html += `<form class="card" data-form="addJournal">
+    <div class="card-head"><h2>新增记录</h2></div>
+    <div class="form-row">
+      <div class="field"><label for="journal-type">类型</label><select id="journal-type" name="type">
+        <option value="praise">表现表扬</option><option value="concern">需要关注</option>
+        <option value="patrol_ok">课间巡查正常</option><option value="patrol_issue">课间巡查异常</option>
+      </select></div>
+      <div class="field"><label for="journal-student">学生</label><select id="journal-student" name="sid"><option value="">不指定</option>${studentsByNo.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label for="journal-note">记录内容</label><input id="journal-note" type="text" name="note" maxlength="70" placeholder="例如：主动帮助同学讲解题目"></div>
+    <button class="btn full" type="submit">保存记录</button>
+  </form>`;
+  const list = DB.journal.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
+  html += `<div class="section-head"><h2>最近记录</h2><small>${list.length} 条</small></div>`;
+  if (!list.length) {
+    html += `<div class="card"><div class="empty"><div class="empty-mark">✓</div>暂无记录</div></div>`;
+  } else {
+    html += list.slice(0, 30).map(e => {
+      const m = JOURNAL_META[e.type] || JOURNAL_META.praise;
+      return `<article class="notice">
+        <div class="notice-top"><span class="badge ${m.badge}">${m.label}</span><span class="badge gray">${timeAgo(e.at)}</span>${e.sid ? `<span class="badge blue">${esc(studentName(e.sid))}</span>` : ''}</div>
+        <p style="margin-top:4px">${esc(e.note)}</p>
+        <div class="notice-meta"><span>${fmtDateTime(e.at)}</span><button class="btn xs ghost" type="button" data-action="deleteJournal" data-id="${esc(e.id)}">删除</button></div>
+      </article>`;
+    }).join('');
+  }
+  return html;
+}
+
+function renderActivities() {
+  const meetings = DB.activities.filter(a => a.type === 'meeting').sort((a, b) => a.date.localeCompare(b.date));
+  const events = DB.activities.filter(a => a.type === 'activity').sort((a, b) => a.date.localeCompare(b.date));
+  const doneCount = list => list.filter(a => a.done).length;
+  let html = pageHeader('主题班会与活动');
+  html += `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="stat"><b>${doneCount(meetings)}/${meetings.length}</b><span>主题班会已开展</span></div>
+    <div class="stat"><b>${doneCount(events)}/${events.length}</b><span>班级活动已开展</span></div>
+  </div>`;
+  html += `<form class="card" data-form="addActivity">
+    <div class="card-head"><h2>新增安排</h2></div>
+    <div class="form-row">
+      <div class="field"><label for="act-type">类型</label><select id="act-type" name="type"><option value="meeting">主题班会</option><option value="activity">班级活动</option></select></div>
+      <div class="field"><label for="act-date">日期</label><input id="act-date" type="date" name="date" value="${addDaysKey(1)}" required></div>
+    </div>
+    <div class="field"><label for="act-title">名称</label><input id="act-title" type="text" name="title" maxlength="40" required placeholder="例如：期末复习动员"></div>
+    <button class="btn full" type="submit">添加安排</button>
+  </form>`;
+  const block = (label, list) => {
+    let s = `<div class="section-head"><h2>${label}</h2><small>${doneCount(list)}/${list.length} 已开展</small></div>`;
+    if (!list.length) return s + `<div class="card"><div class="empty" style="padding:16px 8px">暂无安排</div></div>`;
+    s += list.map(a => `<div class="todo ${a.done ? 'is-done' : ''}">
+      <button class="todo-check" type="button" data-action="toggleActivity" data-id="${esc(a.id)}" aria-label="${a.done ? '标记为未开展' : '标记为已开展'}" aria-pressed="${a.done ? 'true' : 'false'}">${a.done ? '✓' : ''}</button>
+      <div class="todo-body"><p class="todo-title">${esc(a.title)}</p><div class="todo-meta"><span class="badge gray">${fmtDateCN(a.date)}</span>${a.done ? '<span class="badge green">已开展</span>' : ''}</div></div>
+      <button class="todo-x" type="button" data-action="deleteActivity" data-id="${esc(a.id)}" aria-label="删除安排">×</button>
+    </div>`).join('');
+    return s;
+  };
+  html += block('主题班会', meetings) + block('班级活动', events);
+  return html;
+}
+
+
+
+let drawBusy = false;
+
+function findNotice(id) { return DB.notices.find(n => n.id === id); }
+function findTodo(id) { return DB.todos.find(t => t.id === id); }
+function findStudentByName(name) { return DB.students.find(s => s.name === name); }
+
+function openNoticeForm() {
+  openModal('发布通知或整改', `<form data-form="saveNotice">
+    <div class="field"><label for="n-type">类型</label><select id="n-type" name="type">
+      <option value="notice">通知</option><option value="rectify">整改</option><option value="remind">提醒</option>
+    </select></div>
+    <div class="field"><label for="n-title">标题</label><input id="n-title" type="text" name="title" maxlength="32" required placeholder="用一句话说清要做的事"></div>
+    <div class="field"><label for="n-body">正文</label><textarea id="n-body" name="body" rows="5" maxlength="360" required placeholder="写明要求、范围和截止时间，越具体越好。"></textarea></div>
+    <label class="check-line"><input type="checkbox" name="pinned" value="1"> 置顶显示在教室大屏最上方</label>
+    <div class="row"><button class="btn" type="submit">发布到大屏</button><button class="btn ghost" type="button" data-action="closeModal">取消</button></div>
+  </form>`);
+}
+
+function saveNotice(fd) {
+  const type = String(fd.get('type') || 'notice');
+  const title = String(fd.get('title') || '').trim();
+  const body = String(fd.get('body') || '').trim();
+  if (!title || !body) return showToast('请填写标题和正文', true);
+  if (!NOTICE_META[type]) return showToast('通知类型不正确', true);
+  DB.notices.unshift({
+    id: uid('n'), type, title, body, pinned: fd.get('pinned') === '1',
+    status: 'open', createdAt: new Date().toISOString()
+  });
+  saveDB(); closeModal(); render({ keepScroll: true }); showToast('已发布并同步到教室大屏');
+}
+
+function toggleNotice(el) {
+  const n = findNotice(el.dataset.id);
+  if (!n) return;
+  n.status = n.status === 'open' ? 'done' : 'open';
+  saveDB(); render({ keepScroll: true });
+  showToast(n.status === 'done' ? '已标记完成' : '已重新打开');
+}
+
+function deleteNotice(el) {
+  const n = findNotice(el.dataset.id);
+  if (!n) return;
+  if (!window.confirm(`确定删除“${n.title}”吗？`)) return;
+  DB.notices = DB.notices.filter(x => x.id !== n.id);
+  saveDB(); render({ keepScroll: true }); showToast('已删除通知');
+}
+
+function openDutyEdit(el) {
+  const dayId = el.dataset.day;
+  const day = DUTY_PLAN.find(d => d.id === dayId);
+  if (!day) return;
+  const tasks = DB.duty[dayId] || [];
+  const value = tasks.map(t => `${t.label}：${t.sids.map(studentName).join('、')}`).join('\n');
+  openModal(`编辑${day.label}值日`, `<form data-form="saveDuty">
+    <input type="hidden" name="day" value="${esc(dayId)}">
+    <div class="field"><label for="duty-text">每行一项，格式为“任务：学生姓名1、学生姓名2”</label><textarea id="duty-text" name="value" rows="9" required>${esc(value)}</textarea></div>
+    <p class="form-note">姓名必须与“名单与数据”中的姓名完全一致；可以调整任务名、人数和负责人。</p>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">保存这一天</button><button class="btn ghost" type="button" data-action="closeModal">取消</button></div>
+  </form>`);
+}
+
+function saveDuty(fd) {
+  const dayId = String(fd.get('day') || '');
+  const day = DUTY_PLAN.find(d => d.id === dayId);
+  if (!day) return showToast('值日日期不存在', true);
+  const raw = String(fd.get('value') || '').replace(/\r/g, '');
+  const lines = raw.split('\n').map(x => x.trim()).filter(Boolean);
+  if (!lines.length) return showToast('至少保留一项值日任务', true);
+  const tasks = [];
+  const unknown = [];
+  for (const line of lines) {
+    const m = line.match(/^(.+?)[：:]\s*(.+)$/);
+    if (!m) return showToast(`格式不对：${line.slice(0, 18)}… 请使用“任务：姓名”`, true);
+    const label = m[1].trim();
+    const names = m[2].split(/[\s,，、;；]+/).map(x => x.trim()).filter(Boolean);
+    if (!label || !names.length) return showToast('任务名称和学生姓名都不能为空', true);
+    const sids = [];
+    names.forEach(name => {
+      const s = findStudentByName(name);
+      if (s) sids.push(s.id); else unknown.push(name);
+    });
+    tasks.push({ label, sids });
+  }
+  if (unknown.length) return showToast(`没有找到学生：${[...new Set(unknown)].join('、')}`, true);
+  if (!tasks.some(t => t.sids.length)) return showToast('至少安排一名学生', true);
+  DB.duty[dayId] = tasks;
+  saveDB(); closeModal(); render({ keepScroll: true }); showToast(`${day.label}值日安排已保存`);
+}
+
+function rotateDuty() {
+  if (!DB.dutyOrder || !DB.dutyOrder.length) return;
+  const n = DB.dutyOrder.length;
+  const shift = 11 % n;
+  DB.dutyOrder = DB.dutyOrder.slice(shift).concat(DB.dutyOrder.slice(0, shift));
+  DB.duty = buildDutyFromOrder(DB.dutyOrder);
+  saveDB(); render({ keepScroll: true }); showToast('本周值日已轮换，名单顺序整体后移');
+}
+
+function makeDeskPairs(order) {
+  const pairs = new Set();
+  for (let i = 0; i + 1 < order.length; i += 2) pairs.add([order[i], order[i + 1]].sort().join('|'));
+  return pairs;
+}
+
+function scoreSeating(candidate, prev) {
+  const prevPairs = makeDeskPairs(prev);
+  const candPairs = makeDeskPairs(candidate);
+  let repeat = 0;
+  candPairs.forEach(p => { if (prevPairs.has(p)) repeat++; });
+  let sameSeat = 0, sameRow = 0;
+  candidate.forEach((sid, idx) => {
+    const old = prev.indexOf(sid);
+    if (old === idx) sameSeat++;
+    if (Math.floor(old / 8) === Math.floor(idx / 8)) sameRow++;
+  });
+  return { repeat, sameSeat, sameRow, cost: repeat * 100 + sameSeat * 3 + sameRow };
+}
+
+function generateSeating() {
+  const prev = DB.seating.slice();
+  const ids = DB.students.map(s => s.id);
+  if (ids.length <= 1) return;
+  let best = null;
+  for (let attempt = 0; attempt < 220; attempt++) {
+    const candidate = shuffle(ids, () => randomInt(0x100000000) / 0x100000000);
+    const score = scoreSeating(candidate, prev);
+    if (!best || score.cost < best.score.cost) best = { candidate, score };
+  }
+  DB.seatHistory.push(prev);
+  if (DB.seatHistory.length > 6) DB.seatHistory.shift();
+  DB.seating = best.candidate;
+  DB.seatingUpdatedAt = new Date().toISOString();
+  seatPick = null;
+  saveDB(); render({ keepScroll: true });
+  showToast(`新座位已生成：同桌重复 ${best.score.repeat} 组，原位 ${best.score.sameSeat} 人`);
+}
+
+function undoSeating() {
+  if (!DB.seatHistory.length) return;
+  DB.seating = DB.seatHistory.pop();
+  DB.seatingUpdatedAt = new Date().toISOString();
+  seatPick = null;
+  saveDB(); render({ keepScroll: true }); showToast('已撤销上一次排座');
+}
+
+function seatPickAction(el) {
+  const idx = Number(el.dataset.index);
+  if (!Number.isInteger(idx) || !DB.seating[idx]) return;
+  if (seatPick === null) {
+    seatPick = idx; render({ keepScroll: true });
+    showToast(`已选中${studentName(DB.seating[idx])}，再点另一个座位交换`);
+    return;
+  }
+  if (seatPick === idx) {
+    seatPick = null; render({ keepScroll: true }); return;
+  }
+  const a = DB.seating[seatPick], b = DB.seating[idx];
+  [DB.seating[seatPick], DB.seating[idx]] = [DB.seating[idx], DB.seating[seatPick]];
+  seatPick = null;
+  DB.seatingUpdatedAt = new Date().toISOString();
+  saveDB(); render({ keepScroll: true }); showToast(`已交换${studentName(a)}和${studentName(b)}的座位`);
+}
+
+function addPoint(fd) {
+  const sid = String(fd.get('sid') || '');
+  const pid = String(fd.get('pid') || '');
+  const s = studentById(sid);
+  const t = pointTypeById(pid);
+  if (!s || !t) return showToast('请选择学生和积分事项', true);
+  const delta = Number(t.delta) || 0;
+  s.points = Number(s.points) + delta;
+  DB.pointLogs.push({ id: uid('log'), sid, pid, label: t.label, delta, note: String(fd.get('note') || '').trim().slice(0, 60), at: new Date().toISOString() });
+  if (DB.pointLogs.length > 400) DB.pointLogs.shift();
+  saveDB(); render({ keepScroll: true });
+  showToast(`${s.name} ${delta >= 0 ? '+' : ''}${delta} 分（${t.label}）`);
+}
+
+function drawLottery(fd) {
+  if (drawBusy) return;
+  const eligible = eligibleLotteryStudents();
+  if (!eligible.length) return showToast('本周前10名已经全部开奖', true);
+  const prize = String(fd.get('prize') || DB.prizes[0]);
+  if (!DB.prizes.includes(prize)) return showToast('奖品不在列表中', true);
+  drawBusy = true;
+  openModal('周五抽奖', `<div class="drawing"><div class="draw-label">正在从 ${eligible.length} 位同学中抽取幸运星…</div><div class="draw-name" id="drawName">${esc(eligible[0].name)}</div><div class="draw-prize">本次奖品：${esc(prize)}</div></div>`);
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    const nameEl = document.getElementById('drawName');
+    if (nameEl) nameEl.textContent = eligible[(Math.floor(ticks * 1.7) + randomInt(eligible.length)) % eligible.length].name;
+  }, 75);
+  setTimeout(() => {
+    clearInterval(timer);
+    const winner = eligible[randomInt(eligible.length)];
+    DB.draws.push({ id: uid('draw'), week: weekKeyOf(), sid: winner.id, prize, at: new Date().toISOString() });
+    saveDB();
+    drawBusy = false;
+    openModal('抽奖结果', `<div class="result-box"><div class="trophy">★</div><div class="win-name">${esc(winner.name)}</div><div class="win-prize">获得：${esc(prize)}</div><div class="fine">本次从 ${eligible.length} 位具备资格的同学中随机抽取。本周还可抽 ${Math.max(0, eligible.length - 1)} 人。</div></div>`, `<button class="btn" type="button" data-action="closeModal">收下好运</button>`);
+    render({ keepScroll: true });
+  }, 850);
+}
+
+function buildAiProfile(prompt) {
+  const text = prompt.toLowerCase();
+  const rules = [
+    { keys: ['作业', '交作业', '拖延', '拖拉', '不交'], label: '作业完成', delta: 2, advice: '按时完成并提交作业，由科任老师或课代表确认后加分。', tag: '作业完成' },
+    { keys: ['背书', '背诵', '朗读', '早读', '读书'], label: '读书背书', delta: 2, advice: '按要求完成背诵或朗读，由组长或科任老师确认。', tag: '读书背书' },
+    { keys: ['提问', '发言', '举手', '内向', '不爱说话', '沉默'], label: '主动提问', delta: 2, advice: '主动提出疑问或在课堂发言，鼓励把不懂的地方说出来。', tag: '主动提问' },
+    { keys: ['卫生', '值日', '打扫', '拖地', '垃圾', '整洁'], label: '值日卫生', delta: 2, advice: '认真完成值日或主动整理班级卫生，由劳动委员记录。', tag: '值日卫生' },
+    { keys: ['纪律', '讲话', '吵闹', '打闹', '吵闹', '迟到', '影响'], label: '课堂违纪', delta: -2, advice: '课堂违纪或影响他人学习时扣分，应先提醒再记录，并允许说明情况。', tag: '课堂纪律' },
+    { keys: ['手机'], label: '违规使用手机', delta: -2, advice: '按学校手机管理要求执行，违规使用手机时扣分并说明原因。', tag: '手机管理' },
+    { keys: ['互助', '助人', '团结', '合作', '帮助'], label: '助人为乐', delta: 2, advice: '主动帮助同学完成学习任务或班级事务，由同学或老师提名。', tag: '互助合作' },
+    { keys: ['课堂表现', '积极', '专注', '认真听讲'], label: '课堂表现', delta: 1, advice: '课堂专注、积极参与，可由科任老师即时表扬加分。', tag: '课堂表现' }
+  ];
+  const ideas = [];
+  const tags = [];
+  rules.forEach(r => {
+    if (r.keys.some(k => text.includes(k))) {
+      if (!tags.includes(r.tag)) tags.push(r.tag);
+      if (!ideas.some(i => i.label === r.label && i.delta === r.delta)) {
+        ideas.push({ label: r.label, delta: r.delta, advice: r.advice });
+      }
+    }
+  });
+  if (!ideas.length) {
+    ideas.push({ label: '认真值日', delta: 2, advice: '认真完成值日工作，可作为通用正向激励的起点。' });
+    ideas.push({ label: '助人为乐', delta: 2, advice: '主动帮助同学或班级事务，鼓励合作行为。' });
+  }
+  let motto = '让每一件小事，都被看见。';
+  if (/进步|成长|变好/.test(text)) motto = '每天进步一点点，做更好的自己。';
+  else if (/团结|互助|合作/.test(text)) motto = '同心同行，一起把班级建设得更好。';
+  else if (/自律|自觉/.test(text)) motto = '自律让人更自由，认真让成长可见。';
+  else if (/积极|活力|活跃/.test(text)) motto = '积极参与，让每一份努力都被看见。';
+  else if (/安静|专注/.test(text)) motto = '安静专注，厚积薄发。';
+  const summary = tags.length
+    ? `识别方向：${tags.join('、')}`
+    : '未识别到关键词，已生成通用建议';
+  return { prompt, summary, ideas, motto, generatedAt: new Date().toISOString(), applied: false };
+}
+
+function customize(fd) {
+  const prompt = String(fd.get('prompt') || '').trim();
+  if (prompt.length < 4) return showToast('请再多写一点班级特点或希望改进的地方', true);
+  DB.aiProfile = buildAiProfile(prompt);
+  saveDB(); render({ keepScroll: true }); showToast('已生成班级定制方案');
+}
+
+function applyAiPlan() {
+  const p = DB.aiProfile;
+  if (!p || !p.ideas.length) return;
+  let added = 0;
+  p.ideas.forEach(i => {
+    const exists = DB.pointTypes.some(t => t.label === i.label && Number(t.delta) === Number(i.delta));
+    if (!exists) {
+      DB.pointTypes.push({ id: uid('pt'), label: i.label, delta: Number(i.delta), kind: i.delta >= 0 ? 'add' : 'deduct' });
+      added++;
+    }
+  });
+  DB.motto = p.motto;
+  p.applied = true;
+  saveDB(); render({ keepScroll: true });
+  showToast(added ? `方案已应用：新增 ${added} 项积分事项，班级寄语已更新` : '方案中的积分事项已在用，班级寄语已更新');
+}
+
+function clearAiPlan() {
+  DB.aiProfile = null;
+  saveDB(); render({ keepScroll: true });
+  showToast('已清除建议；已经应用到积分规则的内容不会自动移除');
+}
+
+function cycleAttendance(el) {
+  const sid = el.dataset.id;
+  if (!DB.students.some(s => s.id === sid)) return;
+  const order = ['present', 'late', 'leave', 'absent'];
+  const cur = attendanceStatus(sid);
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  const day = dateKey();
+  if (!DB.attendance[day]) DB.attendance[day] = {};
+  if (next === 'present') delete DB.attendance[day][sid];
+  else DB.attendance[day][sid] = next;
+  if (!Object.keys(DB.attendance[day]).length) delete DB.attendance[day];
+  saveDB(); render({ keepScroll: true });
+  showToast(`${studentName(sid)}：${ATT_META[next].label}`);
+}
+
+function allPresent() {
+  delete DB.attendance[dateKey()];
+  saveDB(); render({ keepScroll: true }); showToast('今日考勤已全部记为出勤');
+}
+
+function openHomeworkForm() {
+  const subjects = ['语文', '数学', '英语', '物理', '化学', '生物', '其他'];
+  openModal('新建作业', `<form data-form="saveHomework">
+    <div class="form-row">
+      <div class="field"><label for="homework-subject">学科</label><select id="homework-subject" name="subject">${subjects.map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div class="field"><label for="homework-due">截止日期</label><input id="homework-due" type="date" name="due" value="${addDaysKey(1)}" required></div>
+    </div>
+    <div class="field"><label for="homework-title">作业名称</label><input id="homework-title" type="text" name="title" maxlength="40" required placeholder="例如：同步练习 3.2"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">创建作业</button><button class="btn ghost" type="button" data-action="closeModal">取消</button></div>
+  </form>`);
+}
+
+function saveHomework(fd) {
+  const subject = String(fd.get('subject') || '其他').trim();
+  const title = String(fd.get('title') || '').trim();
+  const due = String(fd.get('due') || '').trim();
+  if (!title) return showToast('请填写作业名称', true);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || Number.isNaN(dateFromKey(due).getTime())) return showToast('请选择有效的截止日期', true);
+  const hw = { id: uid('hw'), subject, title: title.slice(0, 40), due, createdAt: new Date().toISOString(), records: {}, pointsApplied: false };
+  DB.homework.unshift(hw);
+  homeworkCurrentId = hw.id;
+  saveDB(); closeModal(); render({ keepScroll: true }); showToast(`已创建「${subject} · ${title}」`);
+}
+
+function currentHomework() {
+  if (!DB.homework.length) return null;
+  let hw = DB.homework.find(h => h.id === homeworkCurrentId);
+  if (!hw) { hw = DB.homework[0]; homeworkCurrentId = hw.id; }
+  return hw;
+}
+
+function cycleHomework(el) {
+  const hw = currentHomework();
+  if (!hw) return;
+  const sid = el.dataset.id;
+  if (!DB.students.some(s => s.id === sid)) return;
+  const order = ['pending', 'done', 'excellent', 'missing'];
+  const cur = hw.records[sid] || 'pending';
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  hw.records[sid] = next;
+  saveDB(); render({ keepScroll: true });
+  showToast(`${studentName(sid)}：${HW_META[next].label}`);
+}
+
+function allHomeworkDone() {
+  const hw = currentHomework();
+  if (!hw) return;
+  hw.records = {};
+  DB.students.forEach(s => { hw.records[s.id] = 'done'; });
+  saveDB(); render({ keepScroll: true }); showToast('本次作业已全部记为已交');
+}
+
+function applyHomeworkPoints() {
+  const hw = currentHomework();
+  if (!hw) return;
+  if (hw.pointsApplied) return showToast('本次作业已经同步过未交扣分', true);
+  const missing = DB.students.filter(s => hw.records[s.id] === 'missing');
+  if (!missing.length) return showToast('目前没有未交学生', true);
+  let type = DB.pointTypes.find(t => t.label === '作业未交');
+  if (!type) {
+    type = { id: uid('pt'), label: '作业未交', delta: -2, kind: 'deduct' };
+    DB.pointTypes.push(type);
+  }
+  const delta = Number(type.delta) || -2;
+  const at = new Date().toISOString();
+  missing.forEach(s => {
+    s.points = Number(s.points) + delta;
+    DB.pointLogs.push({ id: uid('log'), sid: s.id, pid: type.id, label: type.label, delta, note: hw.title.slice(0, 40), at });
+  });
+  if (DB.pointLogs.length > 400) DB.pointLogs.splice(0, DB.pointLogs.length - 400);
+  hw.pointsApplied = true;
+  saveDB(); render({ keepScroll: true });
+  showToast(`已为 ${missing.length} 名未交同学记 ${delta} 分`);
+}
+
+function deleteHomework(el) {
+  const hw = DB.homework.find(h => h.id === el.dataset.id);
+  if (!hw) return;
+  if (!window.confirm(`确定删除「${hw.title}」及其收缴记录吗？`)) return;
+  DB.homework = DB.homework.filter(h => h.id !== hw.id);
+  if (homeworkCurrentId === hw.id) homeworkCurrentId = DB.homework.length ? DB.homework[0].id : null;
+  saveDB(); render({ keepScroll: true }); showToast('已删除作业记录');
+}
+
+function addJournal(fd) {
+  const type = String(fd.get('type') || '');
+  if (!JOURNAL_META[type]) return showToast('记录类型不正确', true);
+  const isPatrol = type === 'patrol_ok' || type === 'patrol_issue';
+  let sid = String(fd.get('sid') || '');
+  if (!isPatrol && !DB.students.some(s => s.id === sid)) return showToast('请选择学生', true);
+  if (isPatrol) sid = '';
+  let note = String(fd.get('note') || '').trim();
+  if (!note) {
+    note = type === 'praise' ? '表现优秀' : type === 'concern' ? '需要关注' : type === 'patrol_ok' ? '巡查正常，未发现异常' : '课间巡查发现异常';
+  }
+  DB.journal.push({ id: uid('j'), type, sid: sid || null, note: note.slice(0, 70), at: new Date().toISOString() });
+  saveDB(); render({ keepScroll: true }); showToast('已保存记录');
+}
+
+function deleteJournal(el) {
+  const e = DB.journal.find(x => x.id === el.dataset.id);
+  if (!e) return;
+  if (!window.confirm('确定删除这条记录吗？')) return;
+  DB.journal = DB.journal.filter(x => x.id !== e.id);
+  saveDB(); render({ keepScroll: true }); showToast('已删除记录');
+}
+
+function addActivity(fd) {
+  const type = String(fd.get('type') || '');
+  if (type !== 'meeting' && type !== 'activity') return showToast('安排类型不正确', true);
+  const title = String(fd.get('title') || '').trim();
+  const date = String(fd.get('date') || '').trim();
+  if (!title) return showToast('请填写名称', true);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(dateFromKey(date).getTime())) return showToast('请选择有效日期', true);
+  DB.activities.push({ id: uid('act'), type, title: title.slice(0, 40), date, done: false });
+  saveDB(); render({ keepScroll: true }); showToast(type === 'meeting' ? '已添加主题班会安排' : '已添加班级活动安排');
+}
+
+function toggleActivity(el) {
+  const a = DB.activities.find(x => x.id === el.dataset.id);
+  if (!a) return;
+  a.done = !a.done;
+  saveDB(); render({ keepScroll: true });
+  showToast(a.done ? `已标记开展：${a.title}` : '已恢复为未开展');
+}
+
+function deleteActivity(el) {
+  const a = DB.activities.find(x => x.id === el.dataset.id);
+  if (!a) return;
+  if (!window.confirm(`确定删除「${a.title}」吗？`)) return;
+  DB.activities = DB.activities.filter(x => x.id !== a.id);
+  saveDB(); render({ keepScroll: true }); showToast('已删除安排');
+}
+
+function toggleTodo(el) {
+  const t = findTodo(el.dataset.id);
+  if (!t) return;
+  t.done = !t.done;
+  saveDB(); render({ keepScroll: true });
+  showToast(t.done ? `已完成：${t.title}` : '已重新放回待办');
+}
+
+function deleteTodo(el) {
+  const t = findTodo(el.dataset.id);
+  if (!t) return;
+  if (!window.confirm(`确定删除待办“${t.title}”吗？`)) return;
+  DB.todos = DB.todos.filter(x => x.id !== t.id);
+  saveDB(); render({ keepScroll: true }); showToast('已删除待办');
+}
+
+function addTodo(fd) {
+  const title = String(fd.get('title') || '').trim();
+  const due = String(fd.get('due') || '').trim();
+  const subject = String(fd.get('subject') || '班级');
+  const priority = String(fd.get('priority') || 'normal') === 'high' ? 'high' : 'normal';
+  if (!title) return showToast('请填写任务内容', true);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || Number.isNaN(dateFromKey(due).getTime())) return showToast('请选择有效的截止日期', true);
+  DB.todos.unshift({ id: uid('t'), title: title.slice(0, 60), due, subject, priority, done: false, createdAt: new Date().toISOString() });
+  saveDB(); render({ keepScroll: true }); showToast('已添加到本周待办');
+}
+
+function openGradeImport() {
+  const lastExam = DB.exams.length ? DB.exams[DB.exams.length - 1] : null;
+  const sampleRows = lastExam ? DB.students.slice(0, 3).map(s => `${s.name},${SUBJECTS.map(sub => lastExam.scores[s.id] ? lastExam.scores[s.id][sub.id] : '').join(',')}`).join('\n') : '';
+  openModal('批量录入成绩', `<form data-form="importGrades">
+    <div class="form-row">
+      <div class="field"><label for="exam-name">考试名称</label><input id="exam-name" name="examName" type="text" maxlength="24" required placeholder="例如：十二月月考"></div>
+      <div class="field"><label for="exam-date">考试日期</label><input id="exam-date" name="examDate" type="date" value="${dateKey()}" required></div>
+    </div>
+    <div class="field"><label for="exam-text">成绩表（可直接从 Excel 复制粘贴）</label><textarea id="exam-text" name="scores" rows="9" required placeholder="姓名,语文,数学,英语,物理,化学,生物\n${sampleRows ? esc(sampleRows.split('\n').slice(0, 1).join('')) : '同学01,108,121,110,78,82,86'}"></textarea></div>
+    <p class="form-note">第一行应为表头：姓名、语文、数学、英语、物理、化学、生物。每位学生都要填写全部 6 科；语文/数学/英语满分 150，其余三科满分 100。同名考试会被更新。可先复制上方示例格式。</p>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">保存成绩</button><button class="btn ghost" type="button" data-action="closeModal">取消</button></div>
+  </form>`);
+}
+
+function importGrades(fd) {
+  const name = String(fd.get('examName') || '').trim();
+  const date = String(fd.get('examDate') || '').trim();
+  const raw = String(fd.get('scores') || '').replace(/\r/g, '');
+  if (name.length < 2) return showToast('考试名称至少写两个字', true);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return showToast('考试日期格式不正确', true);
+  const lines = raw.split('\n').map(x => x.trim()).filter(Boolean);
+  if (lines.length < 2) return showToast('成绩表至少要有表头和一行学生成绩', true);
+  const rows = lines.map(line => line.split(/[\t,，;；]+/).map(x => x.trim()));
+  let nameCol = 0, cols = SUBJECTS.map((_, i) => i + 1);
+  const header = rows[0];
+  const hasHeader = header.some(c => /姓名|学生|名字/.test(c)) || SUBJECTS.every(sub => header.includes(sub.name));
+  let dataRows = rows;
+  if (hasHeader) {
+    nameCol = header.findIndex(c => /姓名|学生|名字/.test(c));
+    if (nameCol < 0) return showToast('表头中找不到“姓名”列', true);
+    cols = SUBJECTS.map(sub => header.findIndex(c => c === sub.name));
+    const missingCols = SUBJECTS.filter((sub, i) => cols[i] < 0).map(s => s.name);
+    if (missingCols.length) return showToast(`表头缺少：${missingCols.join('、')}`, true);
+    dataRows = rows.slice(1);
+  }
+  if (!dataRows.length) return showToast('没有可导入的学生成绩行', true);
+  const scores = {};
+  const unknown = [], invalid = [], duplicate = [];
+  dataRows.forEach(row => {
+    const nm = row[nameCol] || '';
+    if (!nm) return;
+    const s = findStudentByName(nm);
+    if (!s) { unknown.push(nm); return; }
+    if (scores[s.id]) { duplicate.push(nm); return; }
+    const rowScores = {};
+    SUBJECTS.forEach((sub, j) => {
+      const rawVal = row[cols[j]];
+      const val = Number(String(rawVal == null ? '' : rawVal).replace(/分\s*$/, '').trim());
+      if (rawVal === '' || rawVal == null || !Number.isFinite(val) || val < 0 || val > sub.full) {
+        invalid.push(`${nm}的${sub.name}`);
+      } else {
+        rowScores[sub.id] = val;
+      }
+    });
+    scores[s.id] = rowScores;
+  });
+  if (unknown.length) return showToast(`名单中没有：${[...new Set(unknown)].slice(0, 4).join('、')}${unknown.length > 4 ? ' 等' : ''}`, true);
+  if (duplicate.length) return showToast(`有重复学生：${[...new Set(duplicate)].join('、')}`, true);
+  if (invalid.length) return showToast(`成绩无效或超出满分：${invalid.slice(0, 3).join('、')}${invalid.length > 3 ? ' 等' : ''}`, true);
+  const missing = DB.students.filter(s => !scores[s.id]);
+  if (missing.length) return showToast(`还有 ${missing.length} 名学生没有成绩，请补全后再导入`, true);
+  let exam = DB.exams.find(e => e.name === name);
+  if (exam) {
+    exam.date = date; exam.scores = scores;
+  } else {
+    exam = { id: uid('exam'), name, date, scores };
+    DB.exams.push(exam);
+  }
+  gradeExamId = exam.id;
+  saveDB(); closeModal(); render({ keepScroll: true }); showToast(`已保存「${name}」全班成绩`);
+}
+
+function openRosterEdit() {
+  const names = DB.students.slice().sort((a, b) => a.no - b.no).map(s => s.name).join('\n');
+  openModal('修改学生名单', `<form data-form="saveRoster">
+    <div class="field"><label for="roster-names">每行一个姓名，共 ${DB.students.length} 行，按学号顺序排列</label><textarea id="roster-names" name="names" rows="16" required>${esc(names)}</textarea></div>
+    <p class="form-note">姓名只保存在本机浏览器。修改后，通知、积分、座位、成绩等通过学号关联的记录仍然保留。请不要在公开页面展示真实学生姓名和敏感成绩。</p>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">保存名单</button><button class="btn ghost" type="button" data-action="closeModal">取消</button></div>
+  </form>`);
+}
+
+function saveRoster(fd) {
+  const names = String(fd.get('names') || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  if (names.length !== DB.students.length) return showToast(`需要正好 ${DB.students.length} 个姓名，现在有 ${names.length} 个`, true);
+  if (names.some(n => n.length < 1 || n.length > 24)) return showToast('姓名长度应在 1—24 个字符之间', true);
+  const dup = names.filter((n, i) => names.indexOf(n) !== i);
+  if (dup.length) return showToast(`名单中有重复姓名：${[...new Set(dup)].slice(0, 3).join('、')}`, true);
+  DB.students.forEach((s, i) => { s.name = names[i]; });
+  saveDB(); closeModal(); render({ keepScroll: true }); showToast('学生名单已更新');
+}
+
+function exportData() {
+  try {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `高一26班-班级数据-${dateKey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('备份文件已导出');
+  } catch (err) {
+    showToast('导出备份失败，请检查浏览器下载权限', true);
+  }
+}
+
+function triggerImport() {
+  const input = document.getElementById('importBackup');
+  if (input) input.click();
+}
+
+function handleImportFile(file) {
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) return showToast('备份文件过大，无法导入', true);
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const raw = JSON.parse(String(reader.result || ''));
+      if (!raw || !Array.isArray(raw.students) || raw.students.length !== 56) throw new Error('名单数量必须为 56 人');
+      const next = normalizeDB(raw);
+      if (!next.exams.length) next.exams = DB.exams;
+      if (!window.confirm('导入将覆盖当前浏览器中的所有本机数据，确定继续吗？')) return;
+      DB = next; gradeExamId = null; gradeStudentId = null; homeworkCurrentId = null; seatPick = null;
+      saveDB(); render({ keepScroll: true }); showToast('备份已导入');
+    } catch (err) {
+      showToast(`导入失败：${err.message || '文件格式不正确'}`, true);
+    }
+  };
+  reader.onerror = () => showToast('读取备份文件失败', true);
+  reader.readAsText(file);
+}
+
+function resetDemo() {
+  if (!window.confirm('确定清空你在本机做的所有修改，恢复为初始演示数据吗？此操作不可撤销。')) return;
+  DB = seedDB(); gradeExamId = null; gradeStudentId = null; homeworkCurrentId = null; seatPick = null;
+  saveDB(); render({ keepScroll: true }); showToast('已恢复为初始演示数据');
+}
+
+function openFontModal() {
+  openModal('字号设置', `<p class="card-sub" style="margin-top:0">点一下立即生效，所有页面一起变；设置保存在当前浏览器。</p>
+    <div class="font-options">${ZOOMS.map(z => `<button class="font-option ${z.id === zoomKey ? 'on' : ''}" type="button" data-action="chooseZoom" data-zoom="${z.id}"><b style="font-size:${Math.round(16 * z.value)}px">Aa</b>${z.label}</button>`).join('')}</div>
+    <div class="font-preview">预览：让每一件小事，都被看见。高一（26）班班级管理系统。</div>`, `<button class="btn" type="button" data-action="closeModal">完成</button>`);
+}
+
+function chooseZoom(el) {
+  setZoom(el.dataset.zoom);
+  openFontModal();
+}
+
+
+const CLICK_ACTIONS = {
+  closeModal,
+  openNoticeForm,
+  toggleNotice,
+  deleteNotice,
+  editDuty: openDutyEdit,
+  rotateDuty,
+  generateSeating,
+  undoSeating,
+  seatPick: seatPickAction,
+  openGradeImport,
+  toggleTodo,
+  deleteTodo,
+  applyAiPlan,
+  clearAiPlan,
+  cycleAttendance,
+  allPresent,
+  openHomeworkForm,
+  cycleHomework,
+  allHomeworkDone,
+  applyHomeworkPoints,
+  deleteHomework,
+  deleteJournal,
+  toggleActivity,
+  deleteActivity,
+  openRosterEdit,
+  exportData,
+  triggerImport,
+  resetDemo,
+  chooseZoom
+};
+
+const FORM_ACTIONS = {
+  saveNotice,
+  saveDuty,
+  addPoint,
+  drawLottery,
+  customize,
+  addTodo,
+  saveHomework,
+  addJournal,
+  addActivity,
+  importGrades,
+  saveRoster
+};
+
+function handleClick(event) {
+  const go = event.target.closest('[data-go]');
+  if (go) {
+    event.preventDefault();
+    navigate(go.dataset.go);
+    return;
+  }
+  const btn = event.target.closest('[data-action]');
+  if (!btn || btn.disabled) return;
+  const fn = CLICK_ACTIONS[btn.dataset.action];
+  if (!fn) return;
+  event.preventDefault();
+  fn(btn, event);
+}
+
+function handleSubmit(event) {
+  const form = event.target.closest('form[data-form]');
+  if (!form) return;
+  event.preventDefault();
+  const fn = FORM_ACTIONS[form.dataset.form];
+  if (!fn) return;
+  fn(new FormData(form), form);
+}
+
+function handleChange(event) {
+  const el = event.target;
+  if (el.id === 'importBackup') {
+    const file = el.files && el.files[0];
+    if (file) handleImportFile(file);
+    el.value = '';
+    return;
+  }
+  if (el.matches('[data-change="selectExam"]')) {
+    gradeExamId = el.value;
+    render({ keepScroll: true });
+    return;
+  }
+  if (el.matches('[data-change="selectGradeStudent"]')) {
+    gradeStudentId = el.value;
+    render({ keepScroll: true });
+    return;
+  }
+  if (el.matches('[data-change="selectHomework"]')) {
+    homeworkCurrentId = el.value;
+    render({ keepScroll: true });
+  }
+}
+
+function handlePopState(event) {
+  if (event.state && typeof event.state.view === 'string' && VIEWS.includes(event.state.view)) {
+    state = { view: event.state.view, param: null, depth: Number(event.state.depth) || 0 };
+  } else {
+    state = { view: viewFromHash(), param: null, depth: 0 };
+  }
+  closeModal();
+  seatPick = null;
+  render();
+}
+
+function handleStorage(event) {
+  if (event.key !== DB_KEY) return;
+  try {
+    DB = event.newValue ? normalizeDB(JSON.parse(event.newValue)) : seedDB();
+    gradeExamId = null; gradeStudentId = null; homeworkCurrentId = null; seatPick = null;
+    render({ keepScroll: true });
+  } catch (err) {
+    console.warn('同步本机其他窗口的数据失败', err);
+  }
+}
+
+function initApp() {
+  DB = loadDB();
+  gradeExamId = DB.exams.length ? DB.exams[DB.exams.length - 1].id : null;
+  gradeStudentId = DB.students.length ? DB.students[0].id : null;
+  homeworkCurrentId = DB.homework.length ? DB.homework[0].id : null;
+  loadZoom();
+  state = { view: viewFromHash(), param: null, depth: 0 };
+  try { history.replaceState({ view: state.view, depth: 0 }, '', state.view === 'home' ? '#home' : `#${state.view}`); } catch (err) {}
+  document.addEventListener('click', handleClick);
+  document.addEventListener('submit', handleSubmit);
+  document.addEventListener('change', handleChange);
+  window.addEventListener('popstate', handlePopState);
+  window.addEventListener('storage', handleStorage);
+  document.getElementById('back').addEventListener('click', goBack);
+  document.getElementById('fontBtn').addEventListener('click', openFontModal);
+  const dlg = document.getElementById('modal');
+  dlg.addEventListener('click', event => { if (event.target === dlg) closeModal(); });
+  render();
+  setInterval(tickClock, 10000);
+  window.__class26 = {
+    getDB: () => DB,
+    getState: () => state,
+    save: saveDB,
+    render,
+    navigate,
+    reset: () => { DB = seedDB(); saveDB(); render(); }
+  };
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
+
+})();
+
+</script>
+</body>
+</html>
